@@ -4,7 +4,6 @@ The pages themselves are covered end-to-end elsewhere, so these tests target the
 functions the views are assembled from: parameter parsing, syntax highlighting,
 concept-cell construction, and the analytics writers.
 """
-import unittest
 from unittest.mock import patch
 
 from django.db.utils import OperationalError
@@ -146,7 +145,6 @@ class CleanConceptsParametersTests(SimpleTestCase):
 
         self.assertEqual(entries, [("alert()python", "3")])
 
-    @unittest.expectedFailure
     def test_ampersand_in_an_entry_does_not_corrupt_the_version(self):
         """the `;` separator must be found before HTML-escaping runs
 
@@ -159,7 +157,6 @@ class CleanConceptsParametersTests(SimpleTestCase):
 
         self.assertEqual(entries, [("a&amp;b", None)])
 
-    @unittest.expectedFailure
     def test_quotes_in_an_entry_do_not_corrupt_the_version(self):
         """same escaping collision, via the `&quot;` entity"""
         entries, _, _ = clean_concepts_parameters(

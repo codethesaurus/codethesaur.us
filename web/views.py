@@ -44,19 +44,6 @@ def _sanitize_query_param(value):
     return value.strip()
 
 
-def _log_sanitized(message, *args):
-    sanitized_args = []
-    for arg in args:
-        if isinstance(arg, str):
-            sanitized_args.append(_sanitize_query_param(arg) or "")
-        else:
-            sanitized_args.append(arg)
-    try:
-        logging.warning(message, *sanitized_args)
-    except Exception:
-        logging.warning("Log message sanitized due to encoding issues")
-
-
 def store_url_info(request):
     try:
         if 'HTTP_USER_AGENT' in request.META:
@@ -710,11 +697,12 @@ def clean_concepts_parameters(parameters):
 
     entry_keys_versions = []
     for entry_str in entry_strings:
-        key_version = escape(strip_tags(entry_str)).split(";")
-        try:
-            entry_keys_versions.append((key_version[0], key_version[1]))
-        except IndexError:
-            entry_keys_versions.append((key_version[0], None))
+        # Split on the separator *before* escaping: `escape()` rewrites `&` as
+        # `&amp;`, and that entity contains the very `;` that separates the key
+        # from the version, so escaping first truncates the key and promotes
+        # the rest of the entity to the version.
+        key, separator, version = strip_tags(entry_str).partition(";")
+        entry_keys_versions.append((escape(key), escape(version) if separator else None))
     structure_key = escape(strip_tags(parameters.get('concept', '')))
 
     errors = []
@@ -752,10 +740,6 @@ def api_reference(request, structure_key, lang, version):
             store_missing_info(visit, 'structure', _sanitize_query_param(structure_key), _sanitize_query_param(lang))
         return error_handler_404_not_found(request, e)
 
-    if response is False:
-        store_missing_info(visit, 'structure', _sanitize_query_param(structure_key), _sanitize_query_param(lang))
-        return HttpResponseNotFound()
-
     store_lookup_info(
         request,
         visit,
@@ -791,15 +775,6 @@ def api_compare(request, structure_key, lang1, version1, lang2, version2):
         )
     except Exception:
         # Simple logging for now
-        store_missing_info(
-            visit,
-            'structure',
-            _sanitize_query_param(structure_key) or structure_key,
-            _sanitize_query_param(f"{lang1}/{lang2}") or f"{lang1}/{lang2}"
-        )
-        return HttpResponseNotFound()
-
-    if response is False:
         store_missing_info(
             visit,
             'structure',

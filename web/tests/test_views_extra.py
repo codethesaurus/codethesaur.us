@@ -1,6 +1,9 @@
 import json
+import os
 import re
+import tempfile
 from http import HTTPStatus
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
@@ -454,6 +457,43 @@ class TestStatisticsStaleNames(TestCase):
             with self.subTest(key=key):
                 parsed = json.loads(context[key])
                 self.assertIsInstance(parsed, list)
+
+
+class StrayFilesInTheThesaurusTreeTests(TestCase):
+    """The index builds its language picker by walking the thesaurus directory.
+
+    That walk skips anything that is not a directory, so an editor or OS
+    dropping a stray file into a language folder must not break the home page.
+    """
+
+    def make_tree(self, root):
+        """A minimal thesaurus tree with loose files at both directory levels."""
+        thesauruses = os.path.join(root, "web", "thesauruses")
+        os.makedirs(os.path.join(thesauruses, "_meta"))
+        os.makedirs(os.path.join(thesauruses, "langs", "python", "3"))
+
+        # a loose file where a language directory is expected
+        with open(os.path.join(thesauruses, "langs", "NOTES.md"), "w",
+                  encoding="UTF-8") as notes:
+            notes.write("not a language")
+        # a loose file where a version directory is expected
+        with open(os.path.join(thesauruses, "langs", "python", "README.md"), "w",
+                  encoding="UTF-8") as readme:
+            readme.write("not a version")
+        # a loose file where a structure file is expected
+        with open(os.path.join(thesauruses, "langs", "python", "3", "notes.txt"), "w",
+                  encoding="UTF-8") as version_notes:
+            version_notes.write("not a structure")
+
+    def test_index_survives_loose_files_in_the_thesaurus_tree(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.make_tree(root)
+
+            with patch("web.views.BASE_DIR", root):
+                response = self.client.get(reverse("index"))
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertContains(response, "Python", status_code=HTTPStatus.OK)
 
 
 class TestSiteChrome(TestCase):
