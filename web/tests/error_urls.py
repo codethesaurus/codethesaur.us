@@ -38,6 +38,8 @@ urlpatterns = [
 
 # Mirrors codethesaurus/urls.py; the real wiring is asserted separately in
 # test_error_handlers.py so a handler dropped from production is still caught.
+# Django reads these exact lowercase names off the module, so invalid-name does not apply.
+# pylint: disable=invalid-name
 handler400 = 'web.views.error_handler_400_bad_request'
 handler403 = 'web.views.error_handler_403_forbidden'
 handler404 = 'web.views.error_handler_404_not_found'

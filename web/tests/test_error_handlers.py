@@ -54,7 +54,7 @@ class ErrorHandlerTests(TestCase):
     def setUp(self):
         self.factory = RequestFactory()
 
-    def assertRecordsVisit(self, response, expected_status, expected_text):
+    def assert_records_visit(self, response, expected_status, expected_text):
         self.assertEqual(response.status_code, expected_status)
         self.assertContains(response, expected_text, status_code=expected_status)
         self.assertEqual(SiteVisit.objects.count(), 1)
@@ -63,24 +63,24 @@ class ErrorHandlerTests(TestCase):
         response = error_handler_400_bad_request(
             self.factory.get('/bad/'), Exception('bad'))
 
-        self.assertRecordsVisit(response, 400, '400 Error - Bad Request!')
+        self.assert_records_visit(response, 400, '400 Error - Bad Request!')
 
     def test_403_handler(self):
         response = error_handler_403_forbidden(
             self.factory.get('/forbidden/'), Exception('no'))
 
-        self.assertRecordsVisit(response, 403, '403 Error - Forbidden!')
+        self.assert_records_visit(response, 403, '403 Error - Forbidden!')
 
     def test_404_handler(self):
         response = error_handler_404_not_found(
             self.factory.get('/missing/'), Exception('gone'))
 
-        self.assertRecordsVisit(response, 404, '404 Error - Not Found!')
+        self.assert_records_visit(response, 404, '404 Error - Not Found!')
 
     def test_500_handler(self):
         response = error_handler_500_server_error(self.factory.get('/boom/'))
 
-        self.assertRecordsVisit(response, 500, 'We’ll be back soon!')
+        self.assert_records_visit(response, 500, 'We’ll be back soon!')
 
     def test_500_handler_survives_a_failing_analytics_write(self):
         """rendering the apology page matters more than recording the visit"""
