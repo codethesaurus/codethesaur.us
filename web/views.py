@@ -44,6 +44,20 @@ def _sanitize_query_param(value):
     return value.strip()
 
 
+def _sanitized_param(value):
+    """Sanitize a URL or query value for storage and for filesystem use.
+
+    Never falls back to the unsanitized value: `_sanitize_query_param` returns
+    "" for a string made entirely of control characters, so the old
+    `_sanitize_query_param(x) or x` idiom handed the raw control characters
+    straight back -- including a null byte, which makes `os.scandir` raise.
+
+    :param value: the value to sanitize
+    :return: the sanitized value, or "" if nothing survived
+    """
+    return _sanitize_query_param(value) or ""
+
+
 def store_url_info(request):
     try:
         if 'HTTP_USER_AGENT' in request.META:
@@ -727,10 +741,14 @@ def api_reference(request, structure_key, lang, version):
     """
     visit = store_url_info(request)
 
-    entry_obj = ThesaurusEntry(lang, "")
+    # Sanitize before the values reach ThesaurusEntry: it builds filesystem
+    # paths from them, and a raw control character there raises out of
+    # os.scandir instead of producing a not-found response.
+    entry_obj = ThesaurusEntry(_sanitized_param(lang), "")
 
     try:
-        response = entry_obj.load_filled_concepts(structure_key, version)
+        response = entry_obj.load_filled_concepts(
+            _sanitized_param(structure_key), _sanitized_param(version))
     except Exception as e:
         # Determine if it's a language or structure issue
         # If ThesaurusEntry(lang, "") failed to find versions, it might be a language issue
@@ -743,11 +761,11 @@ def api_reference(request, structure_key, lang, version):
     store_lookup_info(
         request,
         visit,
-        _sanitize_query_param(lang) or lang,
-        _sanitize_query_param(version) or version,
+        _sanitized_param(lang),
+        _sanitized_param(version),
         "",
         "",
-        _sanitize_query_param(structure_key) or structure_key
+        _sanitized_param(structure_key)
     )
 
     return HttpResponse(response, content_type="application/json")
@@ -767,30 +785,30 @@ def api_compare(request, structure_key, lang1, version1, lang2, version2):
     visit = store_url_info(request)
 
     try:
-        response = ThesaurusEntry(_sanitize_query_param(lang1) or lang1, "").load_comparison(
-            _sanitize_query_param(structure_key) or structure_key,
-            _sanitize_query_param(lang2) or lang2,
-            _sanitize_query_param(version2) or version2,
-            _sanitize_query_param(version1) or version1
+        response = ThesaurusEntry(_sanitized_param(lang1), "").load_comparison(
+            _sanitized_param(structure_key),
+            _sanitized_param(lang2),
+            _sanitized_param(version2),
+            _sanitized_param(version1)
         )
     except Exception:
         # Simple logging for now
         store_missing_info(
             visit,
             'structure',
-            _sanitize_query_param(structure_key) or structure_key,
-            _sanitize_query_param(f"{lang1}/{lang2}") or f"{lang1}/{lang2}"
+            _sanitized_param(structure_key),
+            _sanitized_param(f"{lang1}/{lang2}")
         )
         return HttpResponseNotFound()
 
     store_lookup_info(
         request,
         visit,
-        _sanitize_query_param(lang1) or lang1,
-        _sanitize_query_param(version1) or version1,
-        _sanitize_query_param(lang2) or lang2,
-        _sanitize_query_param(version2) or version2,
-        _sanitize_query_param(structure_key) or structure_key
+        _sanitized_param(lang1),
+        _sanitized_param(version1),
+        _sanitized_param(lang2),
+        _sanitized_param(version2),
+        _sanitized_param(structure_key)
     )
 
     return HttpResponse(response, content_type="application/json")

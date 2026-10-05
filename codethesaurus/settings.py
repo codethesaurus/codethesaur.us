@@ -148,14 +148,28 @@ STATICFILES_DIRS = [
 # For server error reporting
 # Admin emails are stored like Name1:email1@test.com,Name2:email2@test.com,...
 # Parse that first then set the rest
-ADMIN_STRING = os.getenv('ADMINS', '')
-ADMIN_SPLIT = ADMIN_STRING.split(",")  # gives us name/value list
-ADMINS = []
-for item in ADMIN_SPLIT:
-    if item == "":
-        break
-    contact = item.split(":")
-    ADMINS.append(contact[1])
+def parse_admins(admin_string):
+    """Turn a `Name:email,...` string into a list of admin addresses.
+
+    Entries without a colon or without an address are skipped rather than
+    allowed to raise, so a typo in the environment variable cannot stop the
+    site from booting.
+
+    :param admin_string: the raw ADMINS environment value
+    :return: list of admin email addresses
+    """
+    admins = []
+    for item in admin_string.split(","):
+        if not item.strip():
+            continue
+        _, separator, email = item.partition(":")
+        if not separator or not email.strip():
+            continue
+        admins.append(email.strip())
+    return admins
+
+
+ADMINS = parse_admins(os.getenv('ADMINS', ''))
 SERVER_EMAIL = os.getenv('SERVER_EMAIL', '')
 
 # Django 6.1+ email configuration via the MAILERS framework.

@@ -14,6 +14,7 @@ from django.urls import reverse
 from web.models import LookupData, MissingLookup, SiteVisit, ThesaurusEntry
 from web.views import (
     _sanitize_query_param,
+    _sanitized_param,
     clean_concepts_parameters,
     concepts_data,
     format_code_for_display,
@@ -58,6 +59,32 @@ class SanitizeQueryParamTests(SimpleTestCase):
 
     def test_ordinary_value_is_unchanged(self):
         self.assertEqual(_sanitize_query_param("ECMAScript 2023"), "ECMAScript 2023")
+
+
+class SanitizedParamTests(SimpleTestCase):
+    """`_sanitized_param` is what the API views actually store.
+
+    The views used to write `_sanitize_query_param(x) or x`, which looks like a
+    safe default but is not: a value made entirely of control characters
+    sanitizes to "", so the `or x` branch put the raw control characters
+    straight back into the analytics tables.
+    """
+
+    def test_ordinary_value_is_sanitized(self):
+        self.assertEqual(_sanitized_param("py th on"), "py th on")
+
+    def test_all_control_characters_become_empty_not_the_raw_value(self):
+        raw = "\x00\x01\x02\x1f"
+
+        self.assertEqual(_sanitized_param(raw), "")
+        self.assertNotEqual(_sanitized_param(raw), raw)
+
+    def test_none_becomes_empty(self):
+        """the fallback must not hand back None, which the DB columns reject"""
+        self.assertEqual(_sanitized_param(None), "")
+
+    def test_length_limit_still_applies(self):
+        self.assertEqual(len(_sanitized_param("a" * 500)), 200)
 
 
 class CleanConceptsParametersTests(SimpleTestCase):
