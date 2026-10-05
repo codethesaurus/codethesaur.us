@@ -267,6 +267,39 @@ class ValidateLangInfoFilesRuleTests(ValidateLangInfoFilesTestCase):
                 self.assertIn(
                     "has the default `language_name` attribute", self.errors)
 
+    def test_structure_must_match_its_filename(self):
+        """`meta.structure` has to agree with the file it sits in.
+
+        A `data_types.json` whose `meta.structure` says `functions` renders the
+        wrong concept set under the wrong heading, and nothing else caught it.
+        """
+        self.validate(self.payload(structure="functions"))
+
+        self.assertEqual(self.command.error_count, 1)
+        self.assertIn("`structure` attribute that should be `data_types`", self.errors)
+
+    def test_missing_structure_is_an_error(self):
+        self.validate(self.payload(structure=""))
+
+        self.assertEqual(self.command.error_count, 1)
+        self.assertIn("has an empty `structure` attribute", self.errors)
+
+    def test_matching_structure_is_not_flagged(self):
+        """the baseline, so the new rule cannot fire on good data"""
+        self.validate(self.payload(structure="data_types"))
+
+        self.assertEqual(self.command.error_count, 0, self.errors)
+
+    def test_structure_is_checked_against_its_own_filename(self):
+        """a file placed under a different name is compared to that name"""
+        self.validate(
+            self.payload(structure="data_types"),
+            relative_path="langs/python/3/functions.json",
+        )
+
+        self.assertEqual(self.command.error_count, 1)
+        self.assertIn("`structure` attribute that should be `functions`", self.errors)
+
     def test_categories_section_is_rejected_as_deprecated(self):
         """category names live in `_meta/`, never in a language file"""
         data = self.payload()
@@ -360,7 +393,8 @@ class ValidateLangInfoFilesRuleTests(ValidateLangInfoFilesTestCase):
 
     def test_structure_not_valid_for_category_is_an_error(self):
         """`queries` is a database structure and has no business under `langs`"""
-        self.validate(self.payload(), relative_path="langs/python/3/queries.json")
+        self.validate(self.payload(structure="queries"),
+                      relative_path="langs/python/3/queries.json")
 
         self.assertEqual(self.command.error_count, 1, self.errors)
         self.assertIn("is in category `langs`, but `queries` is not a valid "
@@ -369,7 +403,8 @@ class ValidateLangInfoFilesRuleTests(ValidateLangInfoFilesTestCase):
     def test_database_structure_under_databases_is_valid(self):
         """the mirror image of the rule above must stay accepted"""
         self.validate(
-            self.payload(language="mysql", language_name="MySQL"),
+            self.payload(language="mysql", language_name="MySQL",
+                         structure="queries"),
             relative_path="databases/mysql/8/queries.json",
         )
 
@@ -762,3 +797,35 @@ class ValidateMetaInfoHandleTests(ValidateMetaInfoFileTestCase):
         self.assertIn("ruby is not listed as a language", errors)
         self.assertIn("Python is listed as a language", errors)
         self.assertIn("bogus.json` is not a valid concept filename", errors)
+
+    def test_handle_reports_a_missing_meta_directory(self):
+        """a missing `_meta/` used to escape as a raw FileNotFoundError
+
+        The validator is run in CI on every pull request, so a contributor who
+        renamed or removed the directory should get the usual error summary
+        rather than a traceback.
+        """
+        self.build_tree("langs/python/3/data_types.json")
+
+        with patch(self.metainfo_patch, return_value=self.metainfo()):
+            with self.assertRaises(CommandError) as cm:
+                self.command.handle()
+
+        self.assertIn("errors found", str(cm.exception))
+        self.assertIn("_meta", self.errors)
+
+    def test_check_thesaurus_directories_reports_a_missing_meta_directory(self):
+        self.build_tree("langs/python/3/data_types.json")
+
+        self.command.check_thesaurus_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("_meta", self.errors)
+
+    def test_check_meta_files_consistency_reports_a_missing_meta_directory(self):
+        self.build_tree("langs/python/3/data_types.json")
+
+        self.command.check_meta_files_consistency()
+
+        self.assertGreaterEqual(self.command.error_count, 1)
+        self.assertIn("_meta", self.errors)

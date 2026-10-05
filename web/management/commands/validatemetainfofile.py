@@ -43,6 +43,21 @@ class Command(BaseCommand):
         self.stderr.write(self.style.ERROR(f"[Error] {message}"))
         self.error_count += 1
 
+    def check_meta_directory_exists(self):
+        """Return the _meta file names, or None after reporting it missing.
+
+        Both checks that read `_meta/` need this, and iterating a directory that
+        is not there raises FileNotFoundError, which would abort the command
+        with a traceback instead of the usual error summary. CI runs this
+        validator on every pull request, so the report is the point.
+        """
+        if not self.meta_path.is_dir():
+            self.report_error(
+                f"`{self.meta_path}` is not a directory; "
+                "the _meta structure definitions are missing")
+            return None
+        return {f.name for f in self.meta_path.iterdir() if f.is_file()}
+
     def check_category_directories(self):
         """Check all categories in meta_info.json have corresponding directories and vice versa"""
         # Check if all directories in web/thesauruses are accounted for
@@ -63,7 +78,9 @@ class Command(BaseCommand):
 
     def check_thesaurus_directories(self):
         """Look through thesaurus directories, see if any files don't match"""
-        meta_files = {f.name for f in self.meta_path.iterdir() if f.is_file()}
+        meta_files = self.check_meta_directory_exists()
+        if meta_files is None:
+            return
 
         for category_dir in self.thesauruses_path.iterdir():
             if not category_dir.is_dir() or category_dir.name == "_meta":
@@ -103,7 +120,9 @@ class Command(BaseCommand):
 
     def check_meta_files_consistency(self):
         """Check structures in _meta match those in ThesaurusMetaInfo"""
-        meta_files = {f.name for f in self.meta_path.iterdir() if f.is_file()}
+        meta_files = self.check_meta_directory_exists()
+        if meta_files is None:
+            return
         
         # Check files in _meta are listed in ThesaurusMetaInfo
         for meta_file in meta_files:
