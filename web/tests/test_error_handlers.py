@@ -49,10 +49,20 @@ class RaisedExceptionTests(TestCase):
 
 
 class ErrorHandlerTests(TestCase):
-    """The handlers called directly: status codes, templates and analytics."""
+    """The handlers called directly: status codes, page content and analytics."""
 
     def setUp(self):
         self.factory = RequestFactory()
+
+    def call_handler(self, handler, url, *args):
+        """Invoke a handler with the request/error it logs captured.
+
+        Each handler logs the request on the way out -- 400/403/500 at ERROR
+        level, 404 at INFO -- so capturing at INFO keeps the test report
+        readable without failing whichever level a handler happens to use.
+        """
+        with self.assertLogs(level="INFO"):
+            return handler(self.factory.get(url), *args)
 
     def assert_records_visit(self, response, expected_status, expected_text):
         self.assertEqual(response.status_code, expected_status)
@@ -60,36 +70,54 @@ class ErrorHandlerTests(TestCase):
         self.assertEqual(SiteVisit.objects.count(), 1)
 
     def test_400_handler(self):
-        response = error_handler_400_bad_request(
-            self.factory.get('/bad/'), Exception('bad'))
+        response = self.call_handler(
+            error_handler_400_bad_request, '/bad/', Exception('bad'))
 
         self.assert_records_visit(response, 400, '400 Error - Bad Request!')
 
     def test_403_handler(self):
-        response = error_handler_403_forbidden(
-            self.factory.get('/forbidden/'), Exception('no'))
+        response = self.call_handler(
+            error_handler_403_forbidden, '/forbidden/', Exception('no'))
 
         self.assert_records_visit(response, 403, '403 Error - Forbidden!')
 
     def test_404_handler(self):
-        response = error_handler_404_not_found(
-            self.factory.get('/missing/'), Exception('gone'))
+        response = self.call_handler(
+            error_handler_404_not_found, '/missing/', Exception('gone'))
 
         self.assert_records_visit(response, 404, '404 Error - Not Found!')
 
     def test_500_handler(self):
-        response = error_handler_500_server_error(self.factory.get('/boom/'))
+        response = self.call_handler(error_handler_500_server_error, '/boom/')
 
         self.assert_records_visit(response, 500, 'We’ll be back soon!')
 
     def test_500_handler_survives_a_failing_analytics_write(self):
         """rendering the apology page matters more than recording the visit"""
         with patch('web.views.store_url_info', side_effect=OperationalError('down')):
-            response = error_handler_500_server_error(self.factory.get('/boom/'))
+            with self.assertLogs(level="ERROR"):
+                response = error_handler_500_server_error(self.factory.get('/boom/'))
 
         self.assertEqual(response.status_code, 500)
         self.assertContains(response, 'We’ll be back soon!', status_code=500)
         self.assertEqual(SiteVisit.objects.count(), 0)
+
+    def test_every_handler_renders_the_shared_shell(self):
+        """an error page should still look like part of the site"""
+        handlers = [
+            (error_handler_400_bad_request, Exception('bad'), 400),
+            (error_handler_403_forbidden, Exception('no'), 403),
+            (error_handler_404_not_found, Exception('gone'), 404),
+            (error_handler_500_server_error, None, 500),
+        ]
+
+        for handler, exception, status in handlers:
+            with self.subTest(status=status):
+                args = () if exception is None else (exception,)
+                response = self.call_handler(handler, '/boom/', *args)
+
+                self.assertEqual(response.status_code, status)
+                self.assertContains(response, '<nav', status_code=status)
 
 
 class ErrorHandlerWiringTests(TestCase):

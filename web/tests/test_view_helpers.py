@@ -471,7 +471,11 @@ class StoreUrlInfoTests(TestCase):
         request = self.factory.get("/")
 
         with patch("web.views.SiteVisit.save", side_effect=OperationalError("down")):
-            self.assertIsNone(store_url_info(request))
+            with self.assertLogs(level="ERROR") as logs:
+                self.assertIsNone(store_url_info(request))
+
+        self.assertTrue(
+            any("Failed to store URL info" in message for message in logs.output))
 
 
 class StoreLookupInfoTests(TestCase):
@@ -497,17 +501,21 @@ class StoreLookupInfoTests(TestCase):
         lookup = LookupData.objects.get()
         self.assertEqual((lookup.entry2, lookup.version2), ("", ""))
 
-    def test_nothing_is_written_without_a_visit(self):
+    def test_lookup_nothing_is_written_without_a_visit(self):
         store_lookup_info(None, None, "python", "3", "java", "17", "data_types")
 
         self.assertEqual(LookupData.objects.count(), 0)
 
-    def test_failed_save_is_swallowed(self):
+    def test_lookup_failed_save_is_swallowed_and_logged(self):
+        """the analytics write is best-effort, but it must not fail silently"""
         with patch("web.views.LookupData.save", side_effect=OperationalError("down")):
-            store_lookup_info(
-                None, self.visit, "python", "3", "java", "17", "data_types")
+            with self.assertLogs(level="ERROR") as logs:
+                store_lookup_info(
+                    None, self.visit, "python", "3", "java", "17", "data_types")
 
         self.assertEqual(LookupData.objects.count(), 0)
+        self.assertTrue(
+            any("Failed to store lookup info" in message for message in logs.output))
 
 
 class StoreMissingInfoTests(TestCase):
@@ -532,13 +540,17 @@ class StoreMissingInfoTests(TestCase):
         missing = MissingLookup.objects.get()
         self.assertEqual(missing.language_context, "python")
 
-    def test_nothing_is_written_without_a_visit(self):
+    def test_missing_nothing_is_written_without_a_visit(self):
         store_missing_info(None, "language", "cobol")
 
         self.assertEqual(MissingLookup.objects.count(), 0)
 
-    def test_failed_save_is_swallowed(self):
+    def test_missing_failed_save_is_swallowed_and_logged(self):
+        """the analytics write is best-effort, but it must not fail silently"""
         with patch("web.views.MissingLookup.save", side_effect=OperationalError("down")):
-            store_missing_info(self.visit, "language", "cobol")
+            with self.assertLogs(level="ERROR") as logs:
+                store_missing_info(self.visit, "language", "cobol")
 
         self.assertEqual(MissingLookup.objects.count(), 0)
+        self.assertTrue(
+            any("Failed to store missing info" in message for message in logs.output))
