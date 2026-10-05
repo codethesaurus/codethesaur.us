@@ -20,6 +20,10 @@ from django.test import SimpleTestCase, TestCase
 from web.management.commands.validatelanginfofiles import (
     Command as ValidateLangInfoFilesCommand,
 )
+from web.management.commands.validatemetainfofile import (
+    Command as ValidateMetaInfoCommand,
+    _safe_joined_path,
+)
 
 
 class TestCommands(TestCase):
@@ -451,3 +455,310 @@ class ValidateLangInfoFilesHandleTests(ValidateLangInfoFilesTestCase):
         self.assertIn("langs/python/3/data_types.json", self.errors)
         self.assertNotIn("_meta", self.errors)
         self.assertNotIn("notes.txt", self.errors)
+
+
+class SafeJoinedPathTests(SimpleTestCase):
+    """`_safe_joined_path` is the traversal guard for both validator commands."""
+
+    def setUp(self):
+        temp_dir = TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        self.base = Path(temp_dir.name)
+        self.root = self.base / "thesauruses"
+        self.root.mkdir()
+
+    def test_path_inside_root_is_returned(self):
+        resolved = _safe_joined_path(self.root, "langs")
+
+        self.assertIsNotNone(resolved)
+        self.assertEqual(Path(resolved), self.root / "langs")
+
+    def test_nested_path_inside_root_is_returned(self):
+        resolved = _safe_joined_path(self.root, "langs", "python", "3")
+
+        self.assertIsNotNone(resolved)
+        self.assertEqual(Path(resolved), self.root / "langs" / "python" / "3")
+
+    def test_root_itself_is_returned(self):
+        """an empty part list resolves to root, which is inside root"""
+        self.assertEqual(Path(_safe_joined_path(self.root)), self.root)
+
+    def test_parent_traversal_is_rejected(self):
+        self.assertIsNone(_safe_joined_path(self.root, ".."))
+
+    def test_multi_level_traversal_is_rejected(self):
+        self.assertIsNone(_safe_joined_path(self.root, "langs", "..", "..", "etc"))
+
+    def test_sibling_sharing_the_root_prefix_is_rejected(self):
+        """`thesauruses_evil` starts with the root string but is not inside it"""
+        (self.base / "thesauruses_evil").mkdir()
+
+        self.assertIsNone(_safe_joined_path(self.root, "..", "thesauruses_evil"))
+
+    def test_sibling_sharing_the_root_prefix_as_a_named_part_is_rejected(self):
+        self.assertIsNone(_safe_joined_path(self.root, "../thesauruses_evil"))
+
+
+class ValidateMetaInfoFileTestCase(SimpleTestCase):
+    """Base class wiring `validatemetainfofile` up to a throwaway thesaurus tree.
+
+    `handle()` builds its own `ThesaurusMetaInfo`, so the check_* tests set
+    `command.metainfo` directly while the handle tests patch the constructor.
+    """
+
+    metainfo_patch = 'web.management.commands.validatemetainfofile.ThesaurusMetaInfo'
+
+    #: a self-consistent single-category, single-language meta info
+    categories = {"langs": "Programming Languages"}
+    languages = {"python": "Python"}
+    structures = {"data_types": "Data Types"}
+
+    def setUp(self):
+        self.command = ValidateMetaInfoCommand()
+        temp_dir = TemporaryDirectory()
+        self.addCleanup(temp_dir.cleanup)
+        self.root = Path(temp_dir.name)
+        self.command.thesauruses_path = self.root
+        self.command.meta_path = self.root / "_meta"
+        self.command.metainfo = self.metainfo()
+        self.stdout = StringIO()
+        self.stderr = StringIO()
+        self.command.stdout = OutputWrapper(self.stdout)
+        self.command.stderr = OutputWrapper(self.stderr)
+
+    def metainfo(self, categories=None, languages=None, structures=None):
+        return SimpleNamespace(
+            categories=self.categories if categories is None else categories,
+            languages=self.languages if languages is None else languages,
+            structures=self.structures if structures is None else structures,
+        )
+
+    @property
+    def errors(self):
+        # Windows renders relative paths with backslashes, so normalise before
+        # asserting on them to keep the expectations identical across platforms.
+        return self.stderr.getvalue().replace("\\", "/")
+
+    def build_tree(self, *relative_paths):
+        """Create each given path (with empty JSON contents) under the temp root."""
+        for relative_path in relative_paths:
+            path = self.root / relative_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("{}", encoding="utf-8")
+
+    def build_dirs(self, *relative_paths):
+        """Create each given path as a directory under the temp root."""
+        for relative_path in relative_paths:
+            (self.root / relative_path).mkdir(parents=True, exist_ok=True)
+
+    def build_valid_tree(self):
+        """The smallest tree that passes every check."""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/python/3/data_types.json",
+        )
+
+
+class ValidateMetaInfoDirectoryTests(ValidateMetaInfoFileTestCase):
+    """`check_category_directories` and `check_thesaurus_directories`."""
+
+    def test_valid_tree_reports_nothing(self):
+        self.build_valid_tree()
+
+        self.command.check_category_directories()
+        self.command.check_thesaurus_directories()
+
+        self.assertEqual(self.command.error_count, 0, self.errors)
+
+    def test_unlisted_category_directory_is_an_error(self):
+        """a directory on disk that no category claims is almost always a typo"""
+        self.build_tree("langs/python/3/data_types.json")
+        self.command.metainfo = self.metainfo(categories={})
+
+        self.command.check_category_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("exists but `langs` is not listed as a category", self.errors)
+
+    def test_category_without_a_directory_is_an_error(self):
+        """a category in meta_info.json with no data behind it"""
+        self.build_dirs("langs")
+        self.command.metainfo = self.metainfo(
+            categories={"langs": "Programming Languages", "databases": "Databases"}
+        )
+
+        self.command.check_category_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("Category `databases` is listed in `meta_info.json` but "
+                      "directory", self.errors)
+
+    def test_category_escaping_the_thesauruses_dir_is_an_error(self):
+        """a category key must not be able to reach outside the data directory"""
+        self.command.metainfo = self.metainfo(categories={"../../etc": "Escape"})
+
+        self.command.check_category_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("Category `../../etc` in `meta_info.json` escapes the "
+                      "thesauruses directory", self.errors)
+
+    def test_unlisted_language_directory_is_an_error(self):
+        """data for a language meta_info.json has never heard of"""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/ruby/3/data_types.json",
+        )
+
+        self.command.check_thesaurus_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("exists but ruby is not listed as a language", self.errors)
+
+    def test_version_that_is_a_file_is_an_error(self):
+        """a stray file where a version directory belongs"""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/python/3/data_types.json",
+            "langs/python/README.md",
+        )
+
+        self.command.check_thesaurus_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("is a file but a directory for a version was expected",
+                      self.errors)
+
+    def test_file_inside_a_category_directory_is_skipped(self):
+        """a stray file where a language directory belongs is ignored, not flagged"""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/python/3/data_types.json",
+            "langs/README.md",
+        )
+
+        self.command.check_thesaurus_directories()
+
+        self.assertEqual(self.command.error_count, 0, self.errors)
+
+    def test_unknown_concept_filename_is_an_error(self):
+        """structure files must correspond to a `_meta` file"""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/python/3/bogus.json",
+        )
+
+        self.command.check_thesaurus_directories()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("is not a valid concept filename", self.errors)
+
+
+class ValidateMetaInfoConsistencyTests(ValidateMetaInfoFileTestCase):
+    """`check_meta_info_consistency` and `check_meta_files_consistency`."""
+
+    def test_language_without_any_directory_is_an_error(self):
+        """a language offered by the site with no data behind it"""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/python/3/data_types.json",
+        )
+        self.command.metainfo = self.metainfo(
+            languages={"python": "Python", "cobol": "COBOL"}
+        )
+
+        self.command.check_meta_info_consistency()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("COBOL is listed as a language in `meta_info.json` but no "
+                      "directory for it was found", self.errors)
+
+    def test_language_directory_in_any_category_counts(self):
+        """the search spans every category, not just `langs`"""
+        self.build_tree(
+            "_meta/queries.json",
+            "databases/mysql/8/queries.json",
+        )
+        self.command.metainfo = self.metainfo(
+            categories={"databases": "Databases"},
+            languages={"mysql": "MySQL"},
+            structures={"queries": "Queries"},
+        )
+
+        self.command.check_meta_info_consistency()
+
+        self.assertEqual(self.command.error_count, 0, self.errors)
+
+    def test_unlisted_meta_file_is_an_error(self):
+        """an orphaned `_meta` file that no structure key claims"""
+        self.build_tree("_meta/data_types.json", "_meta/bogus.json")
+
+        self.command.check_meta_files_consistency()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("_meta/bogus.json` is not listed as a structure in "
+                      "`meta_info.json`", self.errors)
+
+    def test_structure_without_a_meta_file_is_an_error(self):
+        """a structure offered by the site with no `_meta` definition"""
+        self.build_tree("_meta/data_types.json")
+        self.command.metainfo = self.metainfo(
+            structures={"data_types": "Data Types", "io": "Input/Output"}
+        )
+
+        self.command.check_meta_files_consistency()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("io is listed as a structure in `meta_info.json` but the",
+                      self.errors)
+        self.assertIn("file doesn't exist", self.errors)
+
+    def test_structure_escaping_the_meta_dir_is_an_error(self):
+        """a structure key must not be able to read outside `_meta`"""
+        self.build_tree("_meta/data_types.json")
+        self.command.metainfo = self.metainfo(
+            structures={"data_types": "Data Types", "../../secrets": "Escape"}
+        )
+
+        self.command.check_meta_files_consistency()
+
+        self.assertEqual(self.command.error_count, 1, self.errors)
+        self.assertIn("its path escapes the _meta directory", self.errors)
+
+    def test_non_json_file_in_meta_is_ignored(self):
+        """only `.json` files are structure definitions"""
+        self.build_tree("_meta/data_types.json", "_meta/README.md")
+
+        self.command.check_meta_files_consistency()
+
+        self.assertEqual(self.command.error_count, 0, self.errors)
+
+
+class ValidateMetaInfoHandleTests(ValidateMetaInfoFileTestCase):
+    """The pass/fail reporting in `handle()`."""
+
+    def test_handle_accepts_a_valid_tree(self):
+        self.build_valid_tree()
+
+        with patch(self.metainfo_patch, return_value=self.metainfo()):
+            self.command.handle()
+
+        self.assertEqual(self.command.error_count, 0, self.errors)
+        self.assertIn("No errors found in meta_info.json.", self.stdout.getvalue())
+
+    def test_handle_raises_and_reports_every_error(self):
+        """all four checks run, so one broken tree can produce several errors"""
+        self.build_tree(
+            "_meta/data_types.json",
+            "langs/ruby/3/bogus.json",
+        )
+
+        with patch(self.metainfo_patch, return_value=self.metainfo()):
+            with self.assertRaises(CommandError) as cm:
+                self.command.handle()
+
+        self.assertIn("errors found", str(cm.exception))
+        errors = self.errors
+        self.assertIn("ruby is not listed as a language", errors)
+        self.assertIn("Python is listed as a language", errors)
+        self.assertIn("bogus.json` is not a valid concept filename", errors)
