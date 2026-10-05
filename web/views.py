@@ -614,7 +614,9 @@ def format_code_for_display(concept_key, entry, lexer=None):
 
     Returns None (rather than placeholder text) when there is no code to show, so
     that the template can render an appropriate placeholder instead of presenting
-    a bare string as though it were a syntax-highlighted example.
+    a bare string as though it were a syntax-highlighted example. Note that
+    `concept_code` reports an empty string for a not-implemented concept, so this
+    also covers those, and `concept_implemented` never needs re-checking here.
 
     :param concept_key: name of the key to format
     :param entry: entry to format it (in meta entry/syntax highlighter format)
@@ -622,17 +624,15 @@ def format_code_for_display(concept_key, entry, lexer=None):
     :return: string with code with applied HTML formatting, or None
     """
 
-    if entry.concept_unknown(concept_key) or entry.concept_code(concept_key) is None:
+    if entry.concept_unknown(concept_key) or not entry.concept_code(concept_key):
         return None
-    if entry.concept_implemented(concept_key):
-        if lexer is None:
-            lexer = get_highlighter(entry.key)
-        return highlight(
-            entry.concept_code(concept_key),
-            lexer,
-            HtmlFormatter()
-        )
-    return None
+    if lexer is None:
+        lexer = get_highlighter(entry.key)
+    return highlight(
+        entry.concept_code(concept_key),
+        lexer,
+        HtmlFormatter()
+    )
 
 
 def format_placeholder_for_display(concept_key, entry):

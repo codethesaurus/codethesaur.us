@@ -272,6 +272,24 @@ class FormatCodeForDisplayTests(SimpleTestCase):
 
         self.assertIsNone(format_code_for_display("bool", entry))
 
+    def test_empty_code_returns_none_rather_than_an_empty_code_block(self):
+        """`{"code": ""}` is rejected by the validator, but not unreachable.
+
+        Highlighting an empty string still produces the wrapper markup, so a
+        cell with no example in it would render as an empty grey box instead
+        of the placeholder the docstring promises.
+        """
+        entry = entry_with({"bool": {"code": ""}})
+
+        self.assertIsNone(format_code_for_display("bool", entry))
+
+    def test_not_implemented_wins_over_a_stray_code_line(self):
+        """the validator rejects both fields at once, but the site may still
+        be handed such a file, and `not-implemented` must still win"""
+        entry = entry_with({"bool": {"code": "True", "not-implemented": True}})
+
+        self.assertIsNone(format_code_for_display("bool", entry))
+
     def test_lexer_is_looked_up_when_not_supplied(self):
         """the view pre-fetches lexers, but the helper must stand on its own"""
         entry = entry_with({"bool": {"code": "True"}})
