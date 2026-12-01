@@ -74,10 +74,13 @@ class Command(BaseCommand):
     def check_meta_section(self, data, relative_path):
         meta = data.get("meta", {})
         lang_dir = relative_path.parts[1]
+        # the structure is the filename, e.g. "data_types" from "data_types.json"
+        structure_file = relative_path.name.split('.')[0]
 
         language = meta.get("language")
         language_version = meta.get("language_version")
         language_name = meta.get("language_name")
+        structure = meta.get("structure")
 
         if not language:
             self.report_error(
@@ -112,6 +115,11 @@ class Command(BaseCommand):
             self.report_error(
                 f"`{relative_path}` has the default `language_name` attribute and needs to be updated"
             )
+
+        if not structure:
+            self.report_error(f"`{relative_path}` has an empty `structure` attribute and needs to be updated")
+        elif structure != structure_file:
+            self.report_error(f"`{relative_path}` has a `structure` attribute that should be `{structure_file}` and needs to be updated")
 
         if "categories" in data:
             self.report_error(

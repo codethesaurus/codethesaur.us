@@ -138,21 +138,6 @@ class TestMetaStructures(TestCase):
                 entry.load_concepts("data_types", "../..")
         mocked_open.assert_not_called()
 
-
-    # Commented out as the function *technically* works, but it can't
-    # ensure that the sample concept and language actually exist. So
-    # if someone can think of a better solution, I'm here for it!
-
-    # def test_language_has_key_and_lang_exists(self):
-    #     """test ThesaurusEntry behaviour with good key and existing structure"""
-    #     language = ThesaurusEntry(self.sample["language_key"])
-    #
-    #     self.assertEqual(language.has_key(), True)
-    #     self.assertEqual(language.lang_exists(), True)
-    #
-    #     language.load_structure(self.sample["structure_key"])
-    #     self.assertEqual(language.has_key(), True)
-
     def test_language_get_concept(self):
         """test concept retrieval of a ThesaurusEntry"""
         language = self.dummy_language
@@ -264,3 +249,37 @@ class TestMetaStructures(TestCase):
         
         self.assertEqual(cm.exception.entry_key, "python")
         self.assertEqual(cm.exception.entry_version, "non_existent_version")
+
+    def test_load_filled_concepts_always_returns_a_json_string(self):
+        """the API views branch on this being falsy, so pin that it is a str.
+
+        Anything that goes wrong surfaces as an exception rather than a
+        falsy value, which is what the views' `except` clauses handle.
+        """
+        entry = ThesaurusEntry("python", "Python")
+
+        response = entry.load_filled_concepts("data_types", "3")
+
+        self.assertIsInstance(response, str)
+        self.assertIn("concepts", json.loads(response))
+
+    def test_load_filled_concepts_raises_rather_than_returning_false(self):
+        entry = ThesaurusEntry("python", "Python")
+
+        with self.assertRaises(FileNotFoundError):
+            entry.load_filled_concepts("no_such_structure", "3")
+
+    def test_load_comparison_returns_a_json_string(self):
+        """same contract as load_filled_concepts, for the comparison view"""
+        entry = ThesaurusEntry("python", "Python")
+
+        response = entry.load_comparison("data_types", "java", "17", "3")
+
+        self.assertIsInstance(response, str)
+        self.assertIn("concepts1", json.loads(response))
+
+    def test_load_comparison_raises_rather_than_returning_false(self):
+        entry = ThesaurusEntry("python", "Python")
+
+        with self.assertRaises(FileNotFoundError):
+            entry.load_comparison("no_such_structure", "java", "17", "3")
