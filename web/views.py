@@ -1,4 +1,5 @@
 """codethesaur.us views"""
+import json
 import logging
 import os
 import re
@@ -353,7 +354,6 @@ def statistics(request):
             'type': item['item_type']
         })
 
-    import json
     context = {
         'title': 'Statistics',
         'popular_languages': popular_languages,
@@ -442,7 +442,13 @@ def concepts(request):
 
     if errors:
         return render_errors(request, errors)
-        
+
+    if _has_identical_entries(entries):
+        return render_errors(
+            request,
+            ["Cannot compare identical language and version combinations. Please select different languages or versions."],
+        )
+
     store_lookup_info(
         request,
         visit,
@@ -687,6 +693,17 @@ def concepts_data(key, name, entries, lexers=None, visit=None):
     }
 
 
+def _has_identical_entries(entries):
+    """Return True if two or more entries share the same language key and version."""
+    seen = set()
+    for entry in entries:
+        entry_id = (entry.key, entry.version)
+        if entry_id in seen:
+            return True
+        seen.add(entry_id)
+    return False
+
+
 def render_errors(request, errors):
     """Render a list of errors with errormisc template"""
     error_page_data = {
@@ -784,19 +801,31 @@ def api_compare(request, structure_key, lang1, version1, lang2, version2):
     """
     visit = store_url_info(request)
 
+    clean_structure_key = _sanitized_param(structure_key)
+    clean_lang1 = _sanitized_param(lang1)
+    clean_version1 = _sanitized_param(version1)
+    clean_lang2 = _sanitized_param(lang2)
+    clean_version2 = _sanitized_param(version2)
+
+    if clean_lang1 == clean_lang2 and clean_version1 == clean_version2:
+        return HttpResponseBadRequest(
+            json.dumps({"error": "Cannot compare identical language and version combinations."}),
+            content_type="application/json",
+        )
+
     try:
-        response = ThesaurusEntry(_sanitized_param(lang1), "").load_comparison(
-            _sanitized_param(structure_key),
-            _sanitized_param(lang2),
-            _sanitized_param(version2),
-            _sanitized_param(version1)
+        response = ThesaurusEntry(clean_lang1, "").load_comparison(
+            clean_structure_key,
+            clean_lang2,
+            clean_version2,
+            clean_version1
         )
     except Exception:
         # Simple logging for now
         store_missing_info(
             visit,
             'structure',
-            _sanitized_param(structure_key),
+            clean_structure_key,
             _sanitized_param(f"{lang1}/{lang2}")
         )
         return HttpResponseNotFound()
@@ -804,11 +833,11 @@ def api_compare(request, structure_key, lang1, version1, lang2, version2):
     store_lookup_info(
         request,
         visit,
-        _sanitized_param(lang1),
-        _sanitized_param(version1),
-        _sanitized_param(lang2),
-        _sanitized_param(version2),
-        _sanitized_param(structure_key)
+        clean_lang1,
+        clean_version1,
+        clean_lang2,
+        clean_version2,
+        clean_structure_key
     )
 
     return HttpResponse(response, content_type="application/json")
