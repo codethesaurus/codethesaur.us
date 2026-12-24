@@ -22,7 +22,7 @@ pylint==4.1.5
 referencing==0.37.0
 rpds-py==2026.5.1
 six==1.17.0
-sqlparse==0.6.0
+sqlparse==0.6.1
 tinycss2==1.5.1
 tomlkit==0.15.0
 typing_extensions==4.15.0
