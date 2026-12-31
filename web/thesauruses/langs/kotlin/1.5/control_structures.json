@@ -43,6 +43,16 @@
         "name": "Do/While loop",
         "code": "do {\n    // statements\n} while (condition)"
       },
+      "until_loop": {
+        "name": "Until loop",
+        "not-implemented": "true",
+        "comment": "Kotlin has no until loop. Use a `while` loop with the negated condition: `while (!condition) { ... }`."
+      },
+      "do_until_loop": {
+        "name": "Do/Until loop",
+        "not-implemented": "true",
+        "comment": "Kotlin has no do/until loop. Use a `do`/`while` loop with the negated condition: `do { ... } while (!condition)`."
+      },
       "for_loop": {
         "name": "For loop",
         "code": "for (item in collection) {\n    // statements\n}"
@@ -50,6 +60,47 @@
       "foreach_loop": {
         "name": "Foreach loop",
         "code": "collection.forEach { item ->\n    // statements\n}"
+      },
+      "break": {
+        "name": "Breaking out of a loop",
+        "code": "for (item in collection) {\n    if (condition) break\n    // statements\n}",
+        "comment": "To break out of an outer loop, label it, as in `outer@ for (...)`, and use `break@outer`."
+      },
+      "continue": {
+        "name": "Continuing to the next iteration of a loop",
+        "code": "for (item in collection) {\n    if (condition) continue\n    // statements\n}",
+        "comment": "To continue an outer loop, label it, as in `outer@ for (...)`, and use `continue@outer`."
+      },
+      "list_comprehension": {
+        "name": "List Comprehension",
+        "not-implemented": "true",
+        "comment": "Kotlin has no list comprehension syntax. Chain `filter` and `map` instead: `numbers.filter { it > 0 }.map { it * 2 }`."
+      },
+      "each_iteration": {
+        "name": "Each iteration",
+        "code": "collection.forEach { item ->\n    // statements\n}"
+      },
+      "map_iteration": {
+        "name": "Map iteration",
+        "code": "val doubled = numbers.map { it * 2 }"
+      },
+      "filter_iteration": {
+        "name": "Filter iteration",
+        "code": "val positives = numbers.filter { it > 0 }"
+      },
+      "fold_iteration": {
+        "name": "Fold iteration",
+        "code": "// From the first element to the last:\nval sum = numbers.fold(0) { acc, item -> acc + item }\n\n// From the last element to the first:\nval sumFromRight = numbers.foldRight(0) { item, acc -> item + acc }"
+      },
+      "context_manager": {
+        "name": "Context manager or with/using statement",
+        "code": "File(\"data.txt\").bufferedReader().use { reader ->\n    println(reader.readLine())\n}",
+        "comment": "`use` closes the resource when the block ends, even if the block throws. It works on any `Closeable`. `File` here is `java.io.File`."
+      },
+      "defer": {
+        "name": "Defer statement",
+        "not-implemented": "true",
+        "comment": "Kotlin has no defer statement. Put the cleanup code in a `finally` block: `try { ... } finally { ... }`."
       }
     }
   }
