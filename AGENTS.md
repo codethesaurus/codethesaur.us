@@ -108,7 +108,7 @@ The thesaurus is a file-based (JSON) data model, not a relational one. All entry
 - **Data changes**: JSON edits under `web/thesauruses/**` require the two validation commands to pass (`validatemetainfofile` after `meta_info.json`/`_meta/` changes, `validatelanginfofiles` after language file changes). Add/update validation coverage in `test_commands.py` when the validators change.
 - **Scope**: Include model parsing logic, views, templates, URL routing, and management commands.
 - **Keep changes minimal** and avoid large refactors in feature tasks. Make small, targeted changes rather than building for hypothetical future needs. Do not rename files without a valid technical reason.
-- **Pull requests**: Follow `.github/PULL_REQUEST_TEMPLATE.md` — note any AI bots used and complete the checklist. The project participates in Hacktoberfest; see `CONTRIBUTING.md` for the issue-claiming workflow.
+- **Pull requests:** Every PR must use `.github/PULL_REQUEST_TEMPLATE.md` and complete all applicable sections and checklist items. This applies equally to AI-assisted or AI-generated changes: do not skip template requirements because AI was used. Disclose the AI tools used, review their contributions, and accurately report testing and validation (including anything not run).
 
 ### Adding a new language or database
 1. Create a directory under `web/thesauruses/` with the language/database key.

@@ -3,7 +3,7 @@
         "language": "vbnet",
         "language_version": "16.0",
         "language_name": "Visual Basic",
-        "structure": "control_structures"
+        "structure": "strings"
     },
     "concepts": {
         "is_primitive_or_not": {

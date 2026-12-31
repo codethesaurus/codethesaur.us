@@ -1,11 +1,11 @@
 asgiref==3.11.0
-astroid==3.0.1
+astroid==4.4.0
 attrs==25.4.0
 bleach==6.4.0
 colorama==0.4.6
 dill==0.3.7
 dj-database-url==3.0.1
-Django==6.1.1
+Django==6.1.4
 django-markdownify==0.9.7
 gunicorn==26.0.0
 isort==5.12.0
@@ -18,11 +18,11 @@ packaging==26.2
 platformdirs==4.10.0
 psycopg2-binary==2.9.11
 Pygments==2.20.0
-pylint==3.0.2
+pylint==4.1.5
 referencing==0.37.0
 rpds-py==2026.5.1
 six==1.17.0
-sqlparse==0.6.0
+sqlparse==0.6.1
 tinycss2==1.5.1
 tomlkit==0.15.0
 typing_extensions==4.15.0
