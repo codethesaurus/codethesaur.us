@@ -4,7 +4,7 @@ from http import HTTPStatus
 
 from django.test import TestCase
 from django.urls import reverse
-from web.models import LookupData
+from web.models import LookupData, MissingLookup
 
 
 def setUpModule():
@@ -296,6 +296,36 @@ class TestViews(TestCase):
         self.assertIn('concepts2', response_data)
         self.assertEqual(response_data['meta']['entry_1'], 'python')
         self.assertEqual(response_data['meta']['entry_2'], 'javascript')
+
+    def test_api_reference_with_control_character_language_is_a_clean_404(self):
+        """a language of nothing but control characters must not reach the filesystem.
+
+        Sanitizing such a value yields "", and the views used to fall back to
+        the raw value. A null byte then makes `scandir` raise ValueError, which
+        escapes the view's `except Exception` as a 500 rather than a 404.
+        """
+        url = reverse('api.reference', kwargs={
+            'structure_key': 'data_types',
+            'lang': '\x00\x01\x02',
+            'version': '3',
+        })
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+        self.assertEqual(LookupData.objects.count(), 0)
+
+    def test_api_reference_with_control_characters_only_records_clean_values(self):
+        """whatever gets recorded must not contain the raw control characters"""
+        url = reverse('api.reference', kwargs={
+            'structure_key': 'data_types',
+            'lang': '\x01\x02',
+            'version': '\x03',
+        })
+        self.client.get(url)
+
+        for missing in MissingLookup.objects.all():
+            self.assertNotIn('\x01', missing.item_value)
+            self.assertNotIn('\x02', missing.item_value)
 
     def test_concepts_view_valid_params(self):
         """Test concepts view with valid parameters that should return 200"""
