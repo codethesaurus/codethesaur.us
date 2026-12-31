@@ -400,4 +400,63 @@ class TestViews(TestCase):
         self.assertEqual(lookup.version2, 'ECMAScript 2009')
         self.assertEqual(lookup.structure, 'data_types')
 
+    def test_compare_identical_language_and_version_rejected(self):
+        """comparing the exact same language and version must be rejected"""
+        urls = [
+            reverse('index') + '?concept=data_types&entry=python%3B3&entry=python%3B3',
+            reverse('compare') + '?concept=data_types&entry=python%3B3&entry=python%3B3',
+            reverse('index') + '?concept=data_types&entry=python%3B3&entry=python',
+            reverse('compare') + '?concept=data_types&lang1=python%3B3&lang2=python%3B3',
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, HTTPStatus.NOT_FOUND)
+                self.assertTemplateNotUsed(response, 'concepts.html')
+                self.assertTemplateUsed(response, 'errormisc.html')
+                self.assertContains(
+                    response,
+                    'identical language and version',
+                    status_code=HTTPStatus.NOT_FOUND,
+                )
+        self.assertEqual(LookupData.objects.count(), 0)
+
+    def test_compare_same_language_different_versions_allowed(self):
+        """comparing different versions of the same language must still work"""
+        url = (
+            reverse('index')
+            + '?concept=data_types&entry=javascript%3BECMAScript%202009'
+            + '&entry=javascript%3BECMAScript%202023'
+        )
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertTemplateUsed(response, 'concepts.html')
+
+    def test_api_compare_identical_language_and_version_rejected(self):
+        """api_compare must reject comparing the exact same language and version"""
+        url = reverse('api.compare', kwargs={
+            'structure_key': 'data_types',
+            'lang1': 'python',
+            'version1': '3',
+            'lang2': 'python',
+            'version2': '3',
+        })
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, HTTPStatus.BAD_REQUEST)
+        self.assertIn('error', response.json())
+        self.assertEqual(LookupData.objects.count(), 0)
+
+    def test_api_compare_same_language_different_versions_allowed(self):
+        """api_compare must allow comparing different versions of the same language"""
+        url = reverse('api.compare', kwargs={
+            'structure_key': 'data_types',
+            'lang1': 'javascript',
+            'version1': 'ECMAScript 2009',
+            'lang2': 'javascript',
+            'version2': 'ECMAScript 2023',
+        })
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+
+
 

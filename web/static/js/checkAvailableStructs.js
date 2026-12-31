@@ -21,6 +21,19 @@ function main() {
             compConc.addEventListener('change', () => setCombination(compConc, compEntry1, compEntry2));
             compEntry1.addEventListener('change', () => setCombination(compConc, compEntry1, compEntry2));
             compEntry2.addEventListener('change', () => setCombination(compConc, compEntry1, compEntry2));
+
+            const form = compConc.closest('form');
+            if (form) {
+                form.addEventListener('submit', event => {
+                    if (getSelectValue(compEntry1) === getSelectValue(compEntry2)) {
+                        event.preventDefault();
+                        compEntry2.setCustomValidity('Please select a different language or version to compare.');
+                        compEntry2.reportValidity();
+                    } else {
+                        compEntry2.setCustomValidity('');
+                    }
+                });
+            }
         }
     });
 }
@@ -53,23 +66,36 @@ function setCombination(conc, entry1, entry2=null) {
         }
     }
 
-    if (entry2 !== null) { 
+    if (entry2 !== null) {
+        entry2.setCustomValidity('');
+        const entry1Value = getSelectValue(entry1);
         const entry2Options = entry2.querySelectorAll('option');
-        const entry2SelectedOption = entry2.querySelector(`option[value='${getSelectValue(entry2).replace(/'/g, "\\'")}']`);
+        const entry2Value = getSelectValue(entry2);
+        const entry2SelectedOption = entry2.querySelector(`option[value='${entry2Value.replace(/'/g, "\\'")}']`);
         const entry2ClassList = entry2SelectedOption ? Array.from(entry2SelectedOption.classList) : [];
-        let entry2IsSet = entry2ClassList.includes(concValue);
+        let entry2IsSet = entry2ClassList.includes(concValue) && entry2Value !== entry1Value;
+        let fallbackOption = null;
 
         for (let i of entry2Options) {
             const classList = Array.from(i.classList);
             if (classList.includes(concValue)) {
-                i.disabled = false;
-                if (!entry2IsSet && i.value !== getSelectValue(entry1)) {
-                    entry2.value = i.value;
-                    entry2IsSet = true;
+                if (i.value === entry1Value) {
+                    i.disabled = true;
+                    fallbackOption = i;
+                } else {
+                    i.disabled = false;
+                    if (!entry2IsSet) {
+                        entry2.value = i.value;
+                        entry2IsSet = true;
+                    }
                 }
             } else {
                 i.disabled = true;
             }
+        }
+
+        if (!entry2IsSet && fallbackOption !== null) {
+            entry2.value = fallbackOption.value;
         }
     }
 }
