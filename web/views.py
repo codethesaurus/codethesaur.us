@@ -44,17 +44,18 @@ def _sanitize_query_param(value):
     return value.strip()
 
 
-def _log_sanitized(message, *args):
-    sanitized_args = []
-    for arg in args:
-        if isinstance(arg, str):
-            sanitized_args.append(_sanitize_query_param(arg) or "")
-        else:
-            sanitized_args.append(arg)
-    try:
-        logging.warning(message, *sanitized_args)
-    except Exception:
-        logging.warning("Log message sanitized due to encoding issues")
+def _sanitized_param(value):
+    """Sanitize a URL or query value for storage and for filesystem use.
+
+    Never falls back to the unsanitized value: `_sanitize_query_param` returns
+    "" for a string made entirely of control characters, so the old
+    `_sanitize_query_param(x) or x` idiom handed the raw control characters
+    straight back -- including a null byte, which makes `os.scandir` raise.
+
+    :param value: the value to sanitize
+    :return: the sanitized value, or "" if nothing survived
+    """
+    return _sanitize_query_param(value) or ""
 
 
 def store_url_info(request):
@@ -613,7 +614,9 @@ def format_code_for_display(concept_key, entry, lexer=None):
 
     Returns None (rather than placeholder text) when there is no code to show, so
     that the template can render an appropriate placeholder instead of presenting
-    a bare string as though it were a syntax-highlighted example.
+    a bare string as though it were a syntax-highlighted example. Note that
+    `concept_code` reports an empty string for a not-implemented concept, so this
+    also covers those, and `concept_implemented` never needs re-checking here.
 
     :param concept_key: name of the key to format
     :param entry: entry to format it (in meta entry/syntax highlighter format)
@@ -621,17 +624,15 @@ def format_code_for_display(concept_key, entry, lexer=None):
     :return: string with code with applied HTML formatting, or None
     """
 
-    if entry.concept_unknown(concept_key) or entry.concept_code(concept_key) is None:
+    if entry.concept_unknown(concept_key) or not entry.concept_code(concept_key):
         return None
-    if entry.concept_implemented(concept_key):
-        if lexer is None:
-            lexer = get_highlighter(entry.key)
-        return highlight(
-            entry.concept_code(concept_key),
-            lexer,
-            HtmlFormatter()
-        )
-    return None
+    if lexer is None:
+        lexer = get_highlighter(entry.key)
+    return highlight(
+        entry.concept_code(concept_key),
+        lexer,
+        HtmlFormatter()
+    )
 
 
 def format_placeholder_for_display(concept_key, entry):
@@ -710,11 +711,12 @@ def clean_concepts_parameters(parameters):
 
     entry_keys_versions = []
     for entry_str in entry_strings:
-        key_version = escape(strip_tags(entry_str)).split(";")
-        try:
-            entry_keys_versions.append((key_version[0], key_version[1]))
-        except IndexError:
-            entry_keys_versions.append((key_version[0], None))
+        # Split on the separator *before* escaping: `escape()` rewrites `&` as
+        # `&amp;`, and that entity contains the very `;` that separates the key
+        # from the version, so escaping first truncates the key and promotes
+        # the rest of the entity to the version.
+        key, separator, version = strip_tags(entry_str).partition(";")
+        entry_keys_versions.append((escape(key), escape(version) if separator else None))
     structure_key = escape(strip_tags(parameters.get('concept', '')))
 
     errors = []
@@ -739,10 +741,14 @@ def api_reference(request, structure_key, lang, version):
     """
     visit = store_url_info(request)
 
-    entry_obj = ThesaurusEntry(lang, "")
+    # Sanitize before the values reach ThesaurusEntry: it builds filesystem
+    # paths from them, and a raw control character there raises out of
+    # os.scandir instead of producing a not-found response.
+    entry_obj = ThesaurusEntry(_sanitized_param(lang), "")
 
     try:
-        response = entry_obj.load_filled_concepts(structure_key, version)
+        response = entry_obj.load_filled_concepts(
+            _sanitized_param(structure_key), _sanitized_param(version))
     except Exception as e:
         # Determine if it's a language or structure issue
         # If ThesaurusEntry(lang, "") failed to find versions, it might be a language issue
@@ -752,18 +758,14 @@ def api_reference(request, structure_key, lang, version):
             store_missing_info(visit, 'structure', _sanitize_query_param(structure_key), _sanitize_query_param(lang))
         return error_handler_404_not_found(request, e)
 
-    if response is False:
-        store_missing_info(visit, 'structure', _sanitize_query_param(structure_key), _sanitize_query_param(lang))
-        return HttpResponseNotFound()
-
     store_lookup_info(
         request,
         visit,
-        _sanitize_query_param(lang) or lang,
-        _sanitize_query_param(version) or version,
+        _sanitized_param(lang),
+        _sanitized_param(version),
         "",
         "",
-        _sanitize_query_param(structure_key) or structure_key
+        _sanitized_param(structure_key)
     )
 
     return HttpResponse(response, content_type="application/json")
@@ -783,39 +785,30 @@ def api_compare(request, structure_key, lang1, version1, lang2, version2):
     visit = store_url_info(request)
 
     try:
-        response = ThesaurusEntry(_sanitize_query_param(lang1) or lang1, "").load_comparison(
-            _sanitize_query_param(structure_key) or structure_key,
-            _sanitize_query_param(lang2) or lang2,
-            _sanitize_query_param(version2) or version2,
-            _sanitize_query_param(version1) or version1
+        response = ThesaurusEntry(_sanitized_param(lang1), "").load_comparison(
+            _sanitized_param(structure_key),
+            _sanitized_param(lang2),
+            _sanitized_param(version2),
+            _sanitized_param(version1)
         )
     except Exception:
         # Simple logging for now
         store_missing_info(
             visit,
             'structure',
-            _sanitize_query_param(structure_key) or structure_key,
-            _sanitize_query_param(f"{lang1}/{lang2}") or f"{lang1}/{lang2}"
-        )
-        return HttpResponseNotFound()
-
-    if response is False:
-        store_missing_info(
-            visit,
-            'structure',
-            _sanitize_query_param(structure_key) or structure_key,
-            _sanitize_query_param(f"{lang1}/{lang2}") or f"{lang1}/{lang2}"
+            _sanitized_param(structure_key),
+            _sanitized_param(f"{lang1}/{lang2}")
         )
         return HttpResponseNotFound()
 
     store_lookup_info(
         request,
         visit,
-        _sanitize_query_param(lang1) or lang1,
-        _sanitize_query_param(version1) or version1,
-        _sanitize_query_param(lang2) or lang2,
-        _sanitize_query_param(version2) or version2,
-        _sanitize_query_param(structure_key) or structure_key
+        _sanitized_param(lang1),
+        _sanitized_param(version1),
+        _sanitized_param(lang2),
+        _sanitized_param(version2),
+        _sanitized_param(structure_key)
     )
 
     return HttpResponse(response, content_type="application/json")
