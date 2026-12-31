@@ -8,11 +8,6 @@ on:
       - 'requirements.txt'
       - '.github/workflows/security.yml'
   pull_request:
-    branches: [ "main" ]
-    paths:
-      - '**.py'
-      - 'requirements.txt'
-      - '.github/workflows/security.yml'
   schedule:
     - cron: '30 4 * * *' # Daily at 04:30 UTC
 
