@@ -8,11 +8,6 @@ on:
       - 'requirements.txt'
       - '.github/workflows/security.yml'
   pull_request:
-    branches: [ "main" ]
-    paths:
-      - '**.py'
-      - 'requirements.txt'
-      - '.github/workflows/security.yml'
   schedule:
     - cron: '30 4 * * *' # Daily at 04:30 UTC
 
@@ -63,3 +58,11 @@ jobs:
 
       - name: Run pip-audit
         run: pip-audit -r requirements.txt
+
+  osv-scanner:
+    name: Dependency Scan (OSV)
+    permissions:
+      contents: read
+      actions: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
