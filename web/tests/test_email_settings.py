@@ -4,7 +4,50 @@ from django.conf import settings
 from django.core import mail
 from django.test import TestCase, override_settings
 
+from codethesaurus.settings import parse_admins
+
 request_logger = logging.getLogger("django.request")
+
+
+class ParseAdminsTests(TestCase):
+    """`ADMINS` is a `Name:email,...` environment string.
+
+    A malformed value must not stop the site booting, so every shape of bad
+    input has to be skipped rather than allowed to raise.
+    """
+
+    def test_empty_string_gives_no_admins(self):
+        self.assertEqual(parse_admins(""), [])
+
+    def test_single_admin_is_parsed(self):
+        self.assertEqual(parse_admins("Sarah:sarah@example.com"),
+                         ["sarah@example.com"])
+
+    def test_several_admins_are_parsed(self):
+        parsed = parse_admins("Sarah:sarah@example.com,Jo:jo@example.com")
+
+        self.assertEqual(parsed, ["sarah@example.com", "jo@example.com"])
+
+    def test_entry_without_a_colon_is_skipped(self):
+        """this used to raise IndexError and take the whole site down"""
+        self.assertEqual(parse_admins("broken-no-colon"), [])
+
+    def test_entry_without_an_email_is_skipped(self):
+        self.assertEqual(parse_admins("NoEmail:"), [])
+
+    def test_bad_entries_do_not_lose_the_good_ones(self):
+        parsed = parse_admins("broken,Sarah:sarah@example.com,also-broken")
+
+        self.assertEqual(parsed, ["sarah@example.com"])
+
+    def test_surrounding_whitespace_is_trimmed(self):
+        self.assertEqual(parse_admins(" Sarah : sarah@example.com "),
+                         ["sarah@example.com"])
+
+    def test_a_colon_inside_the_name_does_not_break_the_address(self):
+        """partition() splits on the first colon only"""
+        self.assertEqual(parse_admins("A:B:sarah@example.com"),
+                         ["B:sarah@example.com"])
 
 
 class EmailSettingsTests(TestCase):

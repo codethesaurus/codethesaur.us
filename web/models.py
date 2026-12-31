@@ -209,9 +209,6 @@ class ThesaurusEntry:
         self_filled_concept = self.load_filled_concepts(structure_key, version_self)
         entry_filled_concept = entry_obj.load_filled_concepts(structure_key, version_entry)
 
-        if self_filled_concept is False or entry_filled_concept is False:
-            return False
-
         response = json.dumps({
             "meta": {
                 "entry_1": self.key,

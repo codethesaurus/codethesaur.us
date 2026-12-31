@@ -1,5 +1,9 @@
+import json
+import os
 import re
+import tempfile
 from http import HTTPStatus
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
@@ -282,6 +286,214 @@ class TestStatisticsPage(TestCase):
         for icon in icons:
             with self.subTest(icon=icon):
                 self.assertIn('aria-hidden="true"', icon)
+
+
+class TestStatisticsStaleNames(TestCase):
+    """Recorded lookups outlive renames in meta_info.json.
+
+    Rows keep referring to a language or structure key long after it has been
+    renamed or removed, so every name lookup on this page has to degrade to the
+    raw key instead of raising KeyError and taking the whole page down.
+    """
+
+    def setUp(self):
+        self.visit = SiteVisit.objects.create(
+            url='https://codethesaur.us/', user_agent='pytest', referer='')
+
+    def add_lookup(self, entry1='python', version1='3', entry2='', version2='',
+                   structure='data_types'):
+        return LookupData.objects.create(
+            entry1=entry1, version1=version1, entry2=entry2, version2=version2,
+            structure=structure, site_visit=self.visit)
+
+    def add_missing(self, item_type, item_value, language_context=None):
+        return MissingLookup.objects.create(
+            item_type=item_type, item_value=item_value,
+            language_context=language_context, site_visit=self.visit)
+
+    def context(self):
+        response = self.client.get(reverse('statistics'))
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        return response.context
+
+    def test_unknown_language_falls_back_to_its_key(self):
+        self.add_lookup(entry1='cobol')
+
+        names = [row['name'] for row in self.context()['popular_languages']]
+
+        self.assertIn('cobol', names)
+
+    def test_known_language_still_resolves_its_friendly_name(self):
+        """the fallback must not swallow the normal case"""
+        self.add_lookup(entry1='python')
+
+        names = [row['name'] for row in self.context()['popular_languages']]
+
+        self.assertIn('Python', names)
+
+    def test_unknown_structure_falls_back_to_its_key(self):
+        self.add_lookup(structure='quantum_loops')
+
+        names = [row['name'] for row in self.context()['popular_structures']]
+
+        self.assertIn('quantum_loops', names)
+
+    def test_unknown_languages_in_a_comparison_fall_back(self):
+        self.add_lookup(entry1='cobol', entry2='fortran')
+
+        row = self.context()['popular_comparisons'][0]
+
+        self.assertEqual((row['lang1'], row['lang2']), ('cobol', 'fortran'))
+
+    def test_unknown_language_in_concept_pairs_falls_back(self):
+        self.add_lookup(entry1='cobol', structure='data_types')
+
+        rows = {row['lang']: row for row in self.context()['popular_concept_langs']}
+
+        self.assertIn('cobol', rows)
+        self.assertEqual(rows['cobol']['struct'], 'Data Types')
+        self.assertEqual(rows['cobol']['label'], 'cobol Data Types')
+
+    def test_unknown_structure_in_concept_pairs_falls_back(self):
+        self.add_lookup(entry1='python', structure='quantum_loops')
+
+        row = self.context()['popular_concept_langs'][0]
+
+        self.assertEqual(row['struct'], 'quantum_loops')
+        self.assertEqual(row['lang'], 'Python')
+
+    def test_both_halves_of_a_concept_pair_can_be_unknown(self):
+        self.add_lookup(entry1='cobol', structure='quantum_loops')
+
+        row = self.context()['popular_concept_langs'][0]
+
+        self.assertEqual(row['label'], 'cobol quantum_loops')
+
+    def test_unknown_names_in_recent_lookups_fall_back(self):
+        self.add_lookup(entry1='cobol', entry2='fortran', structure='quantum_loops')
+
+        row = self.context()['recent_lookups'][0]
+
+        self.assertEqual(row['lang1'], 'cobol')
+        self.assertEqual(row['lang2'], 'fortran')
+        self.assertEqual(row['structure'], 'quantum_loops')
+
+    def test_reference_lookup_reports_no_second_language(self):
+        """a reference lookup has no second entry, so there is no name to show"""
+        self.add_lookup(entry1='python', entry2='', structure='data_types')
+
+        row = self.context()['recent_lookups'][0]
+
+        self.assertEqual(row['lang1'], 'Python')
+        self.assertIsNone(row['lang2'])
+
+    def test_missing_language_item_is_labelled(self):
+        self.add_missing('language', 'cobol')
+
+        rows = {row['type']: row for row in self.context()['missing_items']}
+
+        self.assertEqual(rows['language']['label'], 'ThesaurusEntry: cobol')
+
+    def test_missing_structure_item_is_labelled_with_its_language(self):
+        self.add_missing('structure', 'quantum_loops', language_context='python')
+
+        rows = {row['type']: row for row in self.context()['missing_items']}
+
+        self.assertEqual(
+            rows['structure']['label'], 'Structure: quantum_loops (for Python)')
+
+    def test_missing_structure_item_with_an_unknown_language_is_labelled(self):
+        self.add_missing('structure', 'quantum_loops', language_context='cobol')
+
+        rows = {row['type']: row for row in self.context()['missing_items']}
+
+        self.assertEqual(
+            rows['structure']['label'], 'Structure: quantum_loops (for cobol)')
+
+    def test_missing_concept_item_is_labelled_with_its_language(self):
+        self.add_missing('concept', 'tuple', language_context='python')
+
+        rows = {row['type']: row for row in self.context()['missing_items']}
+
+        self.assertEqual(
+            rows['concept']['label'], 'Concept: tuple (missing in Python)')
+
+    def test_missing_concept_item_with_an_unknown_language_is_labelled(self):
+        self.add_missing('concept', 'tuple', language_context='cobol')
+
+        rows = {row['type']: row for row in self.context()['missing_items']}
+
+        self.assertEqual(
+            rows['concept']['label'], 'Concept: tuple (missing in cobol)')
+
+    def test_missing_item_without_a_language_context_is_labelled(self):
+        """the context is nullable, so the label must not blow up on None"""
+        self.add_missing('concept', 'tuple')
+
+        rows = {row['type']: row for row in self.context()['missing_items']}
+
+        self.assertEqual(rows['concept']['label'], 'Concept: tuple (missing in None)')
+
+    def test_counts_are_reported(self):
+        self.add_lookup(entry1='python', entry2='java', structure='data_types')
+        self.add_lookup(entry1='ruby', entry2='', structure='functions')
+
+        context = self.context()
+
+        self.assertEqual(context['total_visits'], SiteVisit.objects.count())
+        self.assertEqual(context['total_lookups'], 2)
+        # (python, java) and (ruby, '') -- the reference pair has no entry2
+        self.assertEqual(context['unique_comparisons_count'], 1)
+        self.assertEqual(context['unique_structures_count'], 2)
+
+    def test_chart_payload_is_json_serialisable(self):
+        """the charts read these out of the page, so they must be valid JSON"""
+        self.add_lookup(entry1='cobol', structure='quantum_loops')
+
+        context = self.context()
+
+        for key in ('popular_languages_json', 'popular_structures_json',
+                    'popular_concept_langs_json'):
+            with self.subTest(key=key):
+                parsed = json.loads(context[key])
+                self.assertIsInstance(parsed, list)
+
+
+class StrayFilesInTheThesaurusTreeTests(TestCase):
+    """The index builds its language picker by walking the thesaurus directory.
+
+    That walk skips anything that is not a directory, so an editor or OS
+    dropping a stray file into a language folder must not break the home page.
+    """
+
+    def make_tree(self, root):
+        """A minimal thesaurus tree with loose files at both directory levels."""
+        thesauruses = os.path.join(root, "web", "thesauruses")
+        os.makedirs(os.path.join(thesauruses, "_meta"))
+        os.makedirs(os.path.join(thesauruses, "langs", "python", "3"))
+
+        # a loose file where a language directory is expected
+        with open(os.path.join(thesauruses, "langs", "NOTES.md"), "w",
+                  encoding="UTF-8") as notes:
+            notes.write("not a language")
+        # a loose file where a version directory is expected
+        with open(os.path.join(thesauruses, "langs", "python", "README.md"), "w",
+                  encoding="UTF-8") as readme:
+            readme.write("not a version")
+        # a loose file where a structure file is expected
+        with open(os.path.join(thesauruses, "langs", "python", "3", "notes.txt"), "w",
+                  encoding="UTF-8") as version_notes:
+            version_notes.write("not a structure")
+
+    def test_index_survives_loose_files_in_the_thesaurus_tree(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.make_tree(root)
+
+            with patch("web.views.BASE_DIR", root):
+                response = self.client.get(reverse("index"))
+
+        self.assertEqual(response.status_code, HTTPStatus.OK)
+        self.assertContains(response, "Python", status_code=HTTPStatus.OK)
 
 
 class TestSiteChrome(TestCase):

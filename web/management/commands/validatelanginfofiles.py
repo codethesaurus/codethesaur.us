@@ -70,10 +70,13 @@ class Command(BaseCommand):
         # relative_path is something like "langs/python/3/data_types.json"
         # parts[1] is the language directory name
         lang_dir = relative_path.parts[1]
+        # the structure is the filename, e.g. "data_types" from "data_types.json"
+        structure_file = relative_path.name.split('.')[0]
 
         language = meta.get("language")
         language_version = meta.get("language_version")
         language_name = meta.get("language_name")
+        structure = meta.get("structure")
 
         if not language:
             self.report_error(f"`{relative_path}` has an empty `language` attribute and needs to be updated")
@@ -91,6 +94,11 @@ class Command(BaseCommand):
             self.report_error(f"`{relative_path}` has an empty `language_name` attribute and needs to be updated")
         elif language_name in ["Human-Friendly ThesaurusEntry Name", "Human-Readable ThesaurusEntry Name"]:
             self.report_error(f"`{relative_path}` has the default `language_name` attribute and needs to be updated")
+
+        if not structure:
+            self.report_error(f"`{relative_path}` has an empty `structure` attribute and needs to be updated")
+        elif structure != structure_file:
+            self.report_error(f"`{relative_path}` has a `structure` attribute that should be `{structure_file}` and needs to be updated")
 
         if "categories" in data:
             self.report_error(f"`{relative_path}` has a `categories` section in it, which is now deprecated")
