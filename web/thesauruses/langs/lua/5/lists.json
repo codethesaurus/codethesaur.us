@@ -1,0 +1,432 @@
+{
+  "meta": {
+    "language": "lua",
+    "language_name": "Lua",
+    "structure": "lists",
+    "language_version": "5.1"
+  },
+  "concepts": {
+    "name_of_ordered_mutable_list": {
+      "code": [
+        "table"
+      ],
+      "comment": "Lua has one data structure, the table. A table with consecutive integer keys starting at 1 is used as a list."
+    },
+    "create_a_ordered_mutable_list": {
+      "code": [
+        "list_name = {}",
+        "list_name = {value}",
+        "list_name = {value1, value2, value3}"
+      ],
+      "comment": "First line creates an empty list. Second line creates a list with one value. Third line creates a list with multiple values"
+    },
+    "ordered_mutable_list_start_number": {
+      "code": [
+        "1"
+      ]
+    },
+    "access_element_in_ordered_mutable_list": {
+      "code": [
+        "list_name[index]"
+      ],
+      "comment": "Returns nil if there is no element at that index"
+    },
+    "insert_into_beginning_of_ordered_mutable_list": {
+      "code": [
+        "table.insert(list_name, 1, value)"
+      ]
+    },
+    "insert_into_end_of_ordered_mutable_list": {
+      "code": [
+        "table.insert(list_name, value)",
+        "list_name[#list_name + 1] = value"
+      ],
+      "comment": "Both lines do the same thing"
+    },
+    "insert_into_middle_of_ordered_mutable_list": {
+      "code": [
+        "table.insert(list_name, index, value)"
+      ]
+    },
+    "erase_element_at_beginning_of_ordered_mutable_list": {
+      "code": [
+        "table.remove(list_name, 1)"
+      ]
+    },
+    "erase_element_at_end_of_ordered_mutable_list": {
+      "code": [
+        "table.remove(list_name)"
+      ]
+    },
+    "erase_element_in_middle_of_ordered_mutable_list": {
+      "code": [
+        "table.remove(list_name, index)"
+      ],
+      "comment": "Setting an element to nil instead would leave a hole in the list"
+    },
+    "swap_elements_in_ordered_mutable_list": {
+      "code": [
+        "list_name[index1], list_name[index2] = list_name[index2], list_name[index1]"
+      ]
+    },
+    "delete_ordered_mutable_list": {
+      "code": [
+        "list_name = nil"
+      ],
+      "comment": "The table is garbage collected once nothing else refers to it"
+    },
+    "name_of_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "create_a_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "sorted_mutable_list_start_number": {
+      "not-implemented": true
+    },
+    "access_element_in_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "insert_into_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "erase_element_at_beginning_of_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "erase_element_at_end_of_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "erase_element_in_middle_of_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "swap_elements_in_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "delete_sorted_mutable_list": {
+      "not-implemented": true
+    },
+    "name_of_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "create_a_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "unordered_mutable_list_start_number": {
+      "not-implemented": true
+    },
+    "access_element_in_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "insert_into_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "erase_element_at_beginning_of_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "erase_element_at_end_of_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "erase_element_in_middle_of_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "swap_elements_in_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "delete_unordered_mutable_list": {
+      "not-implemented": true
+    },
+    "name_of_ordered_immutable_list": {
+      "not-implemented": true,
+      "comment": "Lua tables are always mutable."
+    },
+    "create_a_ordered_immutable_list": {
+      "not-implemented": true
+    },
+    "make_ordered_mutable_list_immutable": {
+      "not-implemented": true
+    },
+    "make_ordered_immutable_list_mutable": {
+      "not-implemented": true
+    },
+    "ordered_immutable_list_start_number": {
+      "not-implemented": true
+    },
+    "access_element_in_ordered_immutable_list": {
+      "not-implemented": true
+    },
+    "delete_ordered_immutable_list": {
+      "not-implemented": true
+    },
+    "name_of_unordered_immutable_list": {
+      "not-implemented": true,
+      "comment": "Lua tables are always mutable."
+    },
+    "create_a_unordered_immutable_list": {
+      "not-implemented": true
+    },
+    "make_unordered_mutable_list_immutable": {
+      "not-implemented": true
+    },
+    "make_unordered_immutable_list_mutable": {
+      "not-implemented": true
+    },
+    "unordered_immutable_list_start_number": {
+      "not-implemented": true
+    },
+    "access_element_in_unordered_immutable_list": {
+      "not-implemented": true
+    },
+    "delete_unordered_immutable_list": {
+      "not-implemented": true
+    },
+    "name_of_mutable_hashed_list": {
+      "code": [
+        "table"
+      ],
+      "comment": "A table can be used as a set by storing the elements as keys"
+    },
+    "create_a_mutable_hashed_list": {
+      "code": [
+        "set_name = {}",
+        "set_name = {[value1] = true, [value2] = true}"
+      ],
+      "comment": "First line creates an empty set. Second line creates a set with two elements"
+    },
+    "insert_element_to_mutable_hashed_list": {
+      "code": [
+        "set_name[value] = true"
+      ]
+    },
+    "erase_element_from_mutable_hashed_list": {
+      "code": [
+        "set_name[value] = nil"
+      ]
+    },
+    "delete_mutable_hashed_list": {
+      "code": [
+        "set_name = nil"
+      ]
+    },
+    "name_of_immutable_hashed_list": {
+      "not-implemented": true,
+      "comment": "Lua tables are always mutable."
+    },
+    "create_a_immutable_hashed_list": {
+      "not-implemented": true
+    },
+    "make_mutable_hashed_list_immutable": {
+      "not-implemented": true
+    },
+    "make_immutable_hashed_list_mutable": {
+      "not-implemented": true
+    },
+    "delete_immutable_hashed_list": {
+      "not-implemented": true
+    },
+    "create_a_mutable_set": {
+      "code": [
+        "table_name = {}",
+        "table_name = {[key1] = value1, [key2] = value2}",
+        "table_name = {name = value}"
+      ],
+      "comment": "First line creates an empty table. Second line creates a table with two key/value pairs. Third line is a shorter form that uses the string \"name\" as the key"
+    },
+    "get_key_from_mutable_set": {
+      "not-implemented": true,
+      "comment": "Key/value pairs in a table have no order, so a key can't be looked up by position"
+    },
+    "get_value_from_mutable_set": {
+      "code": [
+        "table_name[key]",
+        "table_name.name"
+      ],
+      "comment": "Second line is the same as `table_name[\"name\"]`. Both return nil if the key doesn't exist"
+    },
+    "get_all_keys_from_mutable_set": {
+      "code": [
+        "for key in pairs(table_name) do",
+        "  print(key)",
+        "end"
+      ],
+      "comment": "There is no function that returns all keys, but `pairs` loops over them in no particular order"
+    },
+    "get_all_values_from_mutable_set": {
+      "code": [
+        "for _, value in pairs(table_name) do",
+        "  print(value)",
+        "end"
+      ],
+      "comment": "There is no function that returns all values, but `pairs` loops over them in no particular order"
+    },
+    "swap_key_and_value_in_mutable_set": {
+      "code": [
+        "table_name[key], table_name[value] = nil, key"
+      ],
+      "comment": "`value` is the value currently stored at `key`, and must be different from `key`"
+    },
+    "delete_mutable_set": {
+      "code": [
+        "table_name = nil"
+      ]
+    },
+    "create_a_immutable_set": {
+      "not-implemented": true
+    },
+    "make_mutable_set_immutable": {
+      "not-implemented": true
+    },
+    "make_immutable_set_mutable": {
+      "not-implemented": true
+    },
+    "get_key_from_immutable_set": {
+      "not-implemented": true
+    },
+    "get_value_from_immutable_set": {
+      "not-implemented": true
+    },
+    "get_all_keys_from_immutable_set": {
+      "not-implemented": true
+    },
+    "get_all_values_from_immutable_set": {
+      "not-implemented": true
+    },
+    "swap_key_and_value_in_immutable_set": {
+      "not-implemented": true
+    },
+    "delete_immutable_set": {
+      "not-implemented": true
+    },
+    "get_index_of_element": {
+      "not-implemented": true
+    },
+    "find_minimum_element": {
+      "code": [
+        "math.min(unpack(list_name))"
+      ],
+      "comment": "Only works for a non-empty list of numbers, and very long lists can exceed the stack limit. In Lua 5.2 and later, use table.unpack() instead of unpack()."
+    },
+    "find_maximum_element": {
+      "code": [
+        "math.max(unpack(list_name))"
+      ],
+      "comment": "Only works for a non-empty list of numbers, and very long lists can exceed the stack limit. In Lua 5.2 and later, use table.unpack() instead of unpack()."
+    },
+    "contains_element": {
+      "not-implemented": true
+    },
+    "convert_list_to_string": {
+      "code": [
+        "table.concat(list_name, separator)"
+      ],
+      "comment": "The elements must be strings or numbers. The separator is optional and can be any string"
+    },
+    "concatenate_two_lists": {
+      "not-implemented": true
+    },
+    "split_list_at_index": {
+      "code": [
+        "first_part = {unpack(list_name, 1, index - 1)}",
+        "second_part = {unpack(list_name, index)}"
+      ],
+      "comment": "Both lines create a new list and leave the original unchanged. In Lua 5.2 and later, use table.unpack() instead of unpack()."
+    },
+    "split_list_at_value": {
+      "not-implemented": true
+    },
+    "duplicate_a_list": {
+      "code": [
+        "new_list = {unpack(list_name)}"
+      ],
+      "comment": "Creates a shallow copy. Very long lists can exceed the stack limit. In Lua 5.2 and later, use table.unpack() instead of unpack()."
+    },
+    "duplicate_subset_of_list": {
+      "code": [
+        "new_list = {unpack(list_name, start_index, end_index)}"
+      ],
+      "comment": "The element at end_index is included. In Lua 5.2 and later, use table.unpack() instead of unpack()."
+    },
+    "get_list_length": {
+      "code": [
+        "#list_name"
+      ],
+      "comment": "Only reliable if the list has no nil values in it"
+    },
+    "is_list_empty": {
+      "code": [
+        "#list_name == 0",
+        "next(table_name) == nil"
+      ],
+      "comment": "First line is for lists. Second line works for any table, including key/value tables"
+    },
+    "resize_list": {
+      "not-implemented": true,
+      "comment": "Tables grow and shrink automatically"
+    },
+    "clear_list": {
+      "code": [
+        "list_name = {}"
+      ],
+      "comment": "This assigns a new empty table. Other variables that refer to the old table still see its elements"
+    },
+    "do_two_lists_match_exactly": {
+      "not-implemented": true,
+      "comment": "The == operator only checks if both variables refer to the same table"
+    },
+    "do_two_lists_contain_same_items": {
+      "not-implemented": true
+    },
+    "does_list_satisfy_some_expression": {
+      "not-implemented": true
+    },
+    "does_list_not_satisfy_an_expression": {
+      "not-implemented": true
+    },
+    "sort_list": {
+      "code": [
+        "table.sort(list_name)",
+        "table.sort(list_name, function(a, b) return a > b end)"
+      ],
+      "comment": "First line sorts in ascending order. Second line uses a custom comparison function to sort in descending order. Both sort the list in place"
+    },
+    "shuffle_list": {
+      "not-implemented": true
+    },
+    "reverse_list": {
+      "not-implemented": true
+    },
+    "map": {
+      "not-implemented": true
+    },
+    "filter": {
+      "not-implemented": true
+    },
+    "reduce_left": {
+      "not-implemented": true
+    },
+    "reduce_right": {
+      "not-implemented": true
+    },
+    "slice_list": {
+      "code": [
+        "{unpack(list_name, start_index, end_index)}"
+      ],
+      "comment": "Creates a shallow copy. The element at end_index is included. In Lua 5.2 and later, use table.unpack() instead of unpack()."
+    },
+    "get_first_element": {
+      "code": [
+        "list_name[1]"
+      ]
+    },
+    "get_last_element": {
+      "code": [
+        "list_name[#list_name]"
+      ]
+    },
+    "remove_duplicates": {
+      "not-implemented": true
+    },
+    "flatten_list": {
+      "not-implemented": true
+    }
+  }
+}
