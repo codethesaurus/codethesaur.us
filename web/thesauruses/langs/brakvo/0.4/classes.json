@@ -1,0 +1,106 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "classes"
+  },
+  "concepts": {
+    "normal_class": {
+      "name": "Normal class",
+      "code": null
+    },
+    "abstract_class": {
+      "name": "Abstract class",
+      "code": null
+    },
+    "interface": {
+      "name": "Interface",
+      "code": null
+    },
+    "read_only_class": {
+      "name": "Read-only class",
+      "code": null
+    },
+    "static_class": {
+      "name": "Static class",
+      "code": null
+    },
+    "inner_class": {
+      "name": "Inner class",
+      "code": null
+    },
+    "packages": {
+      "name": "Packages",
+      "code": null
+    },
+    "class_with_generic_type": {
+      "name": "Class with a generic type",
+      "code": null
+    },
+    "private_variables": {
+      "name": "Defining private variables",
+      "code": null
+    },
+    "protected_variables": {
+      "name": "Defining protected variables",
+      "code": null
+    },
+    "public_variables": {
+      "name": "Defining public variables",
+      "code": null
+    },
+    "static_variables": {
+      "name": "Defining static variables",
+      "code": null
+    },
+    "private_functions": {
+      "name": "Defining private functions",
+      "code": null
+    },
+    "protected_functions": {
+      "name": "Defining protected functions",
+      "code": null
+    },
+    "public_functions": {
+      "name": "Defining public functions",
+      "code": null
+    },
+    "static_functions": {
+      "name": "Defining static functions",
+      "code": null
+    },
+    "extends_class": {
+      "name": "Class that inherits/extends another class",
+      "code": null
+    },
+    "extending_interface": {
+      "name": "Class/Interface that inherits/extends another class/interface",
+      "code": null
+    },
+    "calling_superclass_functions": {
+      "name": "Calling a superclass function",
+      "code": null
+    },
+    "overriding_superclass_functions": {
+      "name": "Overriding a superclass function",
+      "code": null
+    },
+    "instantiating_object": {
+      "name": "Instantiating a new object",
+      "code": null
+    },
+    "instantiating_polymorphic_object": {
+      "name": "Instantiating a polymorphic object",
+      "code": null
+    },
+    "implement_constructor": {
+      "name": "Implementing a class constructor",
+      "code": null
+    },
+    "implement_destructor": {
+      "name": "Implementing a class deconstructor",
+      "code": null
+    }
+  }
+}

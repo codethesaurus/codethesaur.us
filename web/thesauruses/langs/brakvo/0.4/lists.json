@@ -1,0 +1,270 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "lists"
+  },
+  "concepts": {
+    "name_of_ordered_mutable_list": {
+      "code": "lista"
+    },
+    "create_a_ordered_mutable_list": {
+      "code": "sea lista = []\nsea lista = [valor]\nsea lista = [valor1, valor2]"
+    },
+    "ordered_mutable_list_start_number": {
+      "code": "0"
+    },
+    "access_element_in_ordered_mutable_list": {
+      "code": "lista[indice]"
+    },
+    "insert_into_beginning_of_ordered_mutable_list": {
+      "code": null
+    },
+    "insert_into_end_of_ordered_mutable_list": {
+      "code": "agregar(lista, valor)"
+    },
+    "insert_into_middle_of_ordered_mutable_list": {
+      "code": null
+    },
+    "erase_element_at_beginning_of_ordered_mutable_list": {
+      "code": null
+    },
+    "erase_element_at_end_of_ordered_mutable_list": {
+      "code": null
+    },
+    "erase_element_in_middle_of_ordered_mutable_list": {
+      "code": null
+    },
+    "swap_elements_in_ordered_mutable_list": {
+      "code": null
+    },
+    "delete_ordered_mutable_list": {
+      "code": "lista = nulo"
+    },
+    "name_of_unordered_mutable_list": {
+      "code": null
+    },
+    "create_a_unordered_mutable_list": {
+      "code": null
+    },
+    "unordered_mutable_list_start_number": {
+      "code": null
+    },
+    "access_element_in_unordered_mutable_list": {
+      "code": null
+    },
+    "insert_into_unordered_mutable_list": {
+      "code": null
+    },
+    "erase_element_at_beginning_of_unordered_mutable_list": {
+      "code": null
+    },
+    "erase_element_at_end_of_unordered_mutable_list": {
+      "code": null
+    },
+    "erase_element_in_middle_of_unordered_mutable_list": {
+      "code": null
+    },
+    "swap_elements_in_unordered_mutable_list": {
+      "code": null
+    },
+    "delete_unordered_mutable_list": {
+      "code": null
+    },
+    "name_of_ordered_immutable_list": {
+      "code": null
+    },
+    "create_a_ordered_immutable_list": {
+      "code": null
+    },
+    "ordered_immutable_list_start_number": {
+      "code": null
+    },
+    "access_element_in_ordered_immutable_list": {
+      "code": null
+    },
+    "delete_ordered_immutable_list": {
+      "code": null
+    },
+    "name_of_unordered_immutable_list": {
+      "code": null
+    },
+    "create_a_unordered_immutable_list": {
+      "code": null
+    },
+    "unordered_immutable_list_start_number": {
+      "code": null
+    },
+    "access_element_in_unordered_immutable_list": {
+      "code": null
+    },
+    "delete_unordered_immutable_list": {
+      "code": null
+    },
+    "name_of_mutable_hashed_list": {
+      "code": null
+    },
+    "create_a_mutable_hashed_list": {
+      "code": null
+    },
+    "insert_element_to_mutable_hashed_list": {
+      "code": null
+    },
+    "erase_element_from_mutable_hashed_list": {
+      "code": null
+    },
+    "delete_mutable_hashed_list": {
+      "code": null
+    },
+    "name_of_immutable_hashed_list": {
+      "code": null
+    },
+    "create_a_immutable_hashed_list": {
+      "code": null
+    },
+    "delete_immutable_hashed_list": {
+      "code": null
+    },
+    "create_a_mutable_set": {
+      "code": null
+    },
+    "get_key_from_mutable_set": {
+      "code": null
+    },
+    "get_value_from_mutable_set": {
+      "code": null
+    },
+    "get_all_keys_from_mutable_set": {
+      "code": null
+    },
+    "get_all_values_from_mutable_set": {
+      "code": null
+    },
+    "swap_key_and_value_in_mutable_set": {
+      "code": null
+    },
+    "delete_mutable_set": {
+      "code": null
+    },
+    "create_a_immutable_set": {
+      "code": null
+    },
+    "get_key_from_immutable_set": {
+      "code": null
+    },
+    "get_value_from_immutable_set": {
+      "code": null
+    },
+    "get_all_keys_from_immutable_set": {
+      "code": null
+    },
+    "get_all_values_from_immutable_set": {
+      "code": null
+    },
+    "swap_key_and_value_in_immutable_set": {
+      "code": null
+    },
+    "delete_immutable_set": {
+      "code": null
+    },
+    "get_index_of_element": {
+      "code": null
+    },
+    "find_minimum_element": {
+      "code": null
+    },
+    "find_maximum_element": {
+      "code": null
+    },
+    "contains_element": {
+      "name": "Check if the list contains a specific element",
+      "code": null
+    },
+    "convert_list_to_string": {
+      "code": null
+    },
+    "concatenate_two_lists": {
+      "code": "sea nueva = []\npara x en lista1 { agregar(nueva, x) }\npara x en lista2 { agregar(nueva, x) }"
+    },
+    "split_list_at_index": {
+      "code": null
+    },
+    "split_list_at_value": {
+      "code": null
+    },
+    "duplicate_a_list": {
+      "code": null
+    },
+    "duplicate_subset_of_list": {
+      "code": null
+    },
+    "get_list_length": {
+      "code": "largo(lista)"
+    },
+    "is_list_empty": {
+      "name": "Check if the list is empty",
+      "code": null
+    },
+    "resize_list": {
+      "code": null
+    },
+    "clear_list": {
+      "name": "Remove all elements from the list",
+      "code": "lista = []"
+    },
+    "do_two_lists_match_exactly": {
+      "code": null
+    },
+    "do_two_lists_contain_same_items": {
+      "code": null
+    },
+    "does_list_satisfy_some_expression": {
+      "code": null
+    },
+    "does_list_not_satisfy_an_expression": {
+      "code": null
+    },
+    "sort_list": {
+      "code": null
+    },
+    "shuffle_list": {
+      "code": null
+    },
+    "reverse_list": {
+      "code": null
+    },
+    "map": {
+      "code": null
+    },
+    "filter": {
+      "code": null
+    },
+    "reduce_left": {
+      "code": null
+    },
+    "reduce_right": {
+      "code": null
+    },
+    "slice_list": {
+      "name": "Get a slice/portion of a list (view or shallow copy)",
+      "code": null
+    },
+    "get_first_element": {
+      "name": "Get the first element",
+      "code": "lista[0]"
+    },
+    "get_last_element": {
+      "name": "Get the last element",
+      "code": "lista[largo(lista) - 1]"
+    },
+    "remove_duplicates": {
+      "name": "Remove duplicate elements from the list",
+      "code": null
+    },
+    "flatten_list": {
+      "name": "Flatten a nested list",
+      "code": null
+    }
+  }
+}

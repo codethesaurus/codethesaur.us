@@ -1,0 +1,262 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "strings"
+  },
+  "concepts": {
+    "is_primitive_or_not": {
+      "name": "Is this a built-in type in this language?",
+      "code": "Yes"
+    },
+    "import": {
+      "name": "Import the string class",
+      "code": null
+    },
+    "default_string_byte_encoding": {
+      "name": "Default byte encoding (ex: ASCII UTF-8, UTF-16, etc.)",
+      "code": null
+    },
+    "create_new_string": {
+      "name": "Create new string",
+      "code": "sea ejemplo = \"Nuevo texto\""
+    },
+    "create_multiline_string": {
+      "name": "Create new multi-line string",
+      "code": null
+    },
+    "assign_new_string": {
+      "name": "Assign string from another string",
+      "code": "sea ejemplo = \"Nuevo texto\"\nsea otro = ejemplo"
+    },
+    "destroy_string": {
+      "name": "Destroy string",
+      "code": null
+    },
+    "length_of_string": {
+      "name": "Length of string",
+      "code": "largo(texto)"
+    },
+    "max_length_of_string": {
+      "name": "Maximum length of string",
+      "code": null
+    },
+    "clear_string": {
+      "name": "Clear/empty string",
+      "code": "ejemplo = \"\""
+    },
+    "is_empty": {
+      "name": "Is string empty?",
+      "code": "largo(texto) == 0"
+    },
+    "concatenate_two_strings": {
+      "name": "Concatenate/join two strings",
+      "code": "texto1 + texto2"
+    },
+    "concatenate_many_strings": {
+      "name": "Concatenate/join many strings",
+      "code": "texto1 + texto2 + texto3"
+    },
+    "is_all_alphabetical": {
+      "name": "Is string all alphabetical characters?",
+      "code": null
+    },
+    "is_all_numerical": {
+      "name": "Is string all numerical characters?",
+      "code": null
+    },
+    "is_all_alphanumeric": {
+      "name": "Is string all alphanumeric characters?",
+      "code": null
+    },
+    "is_decimal": {
+      "name": "Is string a decimal number?",
+      "code": null
+    },
+    "is_all_whitespaces": {
+      "name": "Is string all whitespace characters?",
+      "code": null
+    },
+    "is_all_uppercase": {
+      "name": "Is string all uppercase characters?",
+      "code": null
+    },
+    "is_all_lowercase": {
+      "name": "Is string all lowercase characters?",
+      "code": null
+    },
+    "is_in_titlecase": {
+      "name": "Is string formatted in title case?",
+      "code": null
+    },
+    "does_substring_exist": {
+      "name": "Does a substring exist in a string?",
+      "code": null
+    },
+    "find_start_index_of_substring": {
+      "name": "Find index of where a substring starts",
+      "code": null
+    },
+    "find_start_index_of_additional_substring": {
+      "name": "Find index of an additional substring (or starting at another index)",
+      "code": null
+    },
+    "find_start_index_of_substring_from_end": {
+      "name": "Find substring index starting at end",
+      "code": null
+    },
+    "count_occurrences_of_substring": {
+      "name": "Find number of occurences of a substring",
+      "code": null
+    },
+    "get_leftmost_characters": {
+      "name": "Get a specified number of characters from the left",
+      "code": "texto[0..n]"
+    },
+    "get_rightmost_characters": {
+      "name": "Get a specified number of characters from the right",
+      "code": "texto[largo(texto) - n..largo(texto)]"
+    },
+    "get_substring_from_start_and_end_index": {
+      "name": "Return a substring from a string based on starting and ending indices",
+      "code": "texto[inicio..fin]"
+    },
+    "get_substring_from_start_index_and_length": {
+      "name": "Return a substring from a string based on starting index and size of substring",
+      "code": null
+    },
+    "convert_to_uppercase": {
+      "name": "Convert string to all uppercase",
+      "code": null
+    },
+    "convert_to_lowercase": {
+      "name": "Convert string to all lowercase",
+      "code": null
+    },
+    "convert_to_title_case": {
+      "name": "Convert string to title case",
+      "code": null
+    },
+    "capitalize_string": {
+      "name": "Capitalize first letter of a string",
+      "code": null
+    },
+    "remove_whitespace": {
+      "name": "Remove all whitespaces from string",
+      "code": null
+    },
+    "replace_substring": {
+      "name": "Replace a substring with another string",
+      "code": null
+    },
+    "replace_all_substring": {
+      "name": "Replace all substring matches with another string",
+      "code": null
+    },
+    "split_at_index": {
+      "name": "Split string into a list of strings at a given index",
+      "code": null
+    },
+    "split_at_newlines": {
+      "name": "Split string into a list of strings at every new line character",
+      "code": null
+    },
+    "split_at_substring": {
+      "name": "Split string by locating all substrings",
+      "code": null
+    },
+    "merge_lists_into_string": {
+      "name": "Merge a list of strings into one string",
+      "code": null
+    },
+    "encode_html_entities": {
+      "name": "Encode HTML entities in a string (ex: ™ to &trade;)",
+      "code": null
+    },
+    "decode_html_entities": {
+      "name": "Decode HTML entitles into characters",
+      "code": null
+    },
+    "encode_url_percent": {
+      "name": "Encode URL percent encoding into string (ex: ' ' to %20)",
+      "code": null
+    },
+    "decode_url_percent": {
+      "name": "Decode URL percent encoding",
+      "code": null
+    },
+    "encode_to_base64": {
+      "name": "Encode string into Base64 format",
+      "code": null
+    },
+    "decode_from_base64": {
+      "name": "Decode string from Base64 format",
+      "code": null
+    },
+    "format_string_function": {
+      "name": "Function to format a string",
+      "code": null
+    },
+    "parameter_format_in_order": {
+      "name": "Parameter used in format function if they're used in order",
+      "code": null
+    },
+    "parameter_format_numerical": {
+      "name": "Parameter used in format function if they're numerically numbered",
+      "code": null
+    },
+    "parameter_format_by_name": {
+      "name": "Paramater used in format function if they're named variables",
+      "code": null
+    },
+    "format_as_integer": {
+      "name": "Format parameter as an integer",
+      "code": null
+    },
+    "format_as_decimal": {
+      "name": "Format parameter as a decimal number",
+      "code": null
+    },
+    "format_as_fixed_decimal": {
+      "name": "Format parameter as a fixed-point decimal number",
+      "code": null
+    },
+    "format_as_currency": {
+      "name": "Format parameter as a currency number",
+      "code": null
+    },
+    "format_as_percentage": {
+      "name": "Format parameter as a percentage number",
+      "code": null
+    },
+    "format_number_with_separators": {
+      "name": "Format number with thousand separators",
+      "code": null
+    },
+    "format_number_with_positive_negative_sign": {
+      "name": "Format number with positive/negative signs",
+      "code": null
+    },
+    "format_number_in_scientific_notation_little_e": {
+      "name": "Format number with scientific notation with 'e'",
+      "code": null
+    },
+    "format_number_in_scientific_notation_big_e": {
+      "name": "Format number with scientific notation with 'E'",
+      "code": null
+    },
+    "format_number_in_binary": {
+      "name": "Format number into binary",
+      "code": null
+    },
+    "format_number_in_octal": {
+      "name": "Format number into octal",
+      "code": null
+    },
+    "format_number_in_hexadecimal": {
+      "name": "Format number into hexadecimal",
+      "code": null
+    }
+  }
+}

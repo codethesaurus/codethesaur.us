@@ -23,7 +23,7 @@
     "php": "PHP",
     "powershell": "PowerShell",
     "python": "Python",
-    "r":"R",
+    "r": "R",
     "ruby": "Ruby",
     "rust": "Rust",
     "scala": "Scala",
@@ -32,7 +32,8 @@
     "vbnet": "Visual Basic",
     "mongodb": "MongoDB",
     "mysql": "MySQL",
-    "postgresql": "PostgreSQL"
+    "postgresql": "PostgreSQL",
+    "brakvo": "Brakvo"
   },
   "structures": {
     "langs": {
