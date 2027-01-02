@@ -1,0 +1,274 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "queues_stacks"
+  },
+  "concepts": {
+    "simple_queue_import_statement": {
+      "name": "Import statement to add simple queue",
+      "code": null
+    },
+    "simple_queue_data_type": {
+      "name": "Queue data type name",
+      "code": null
+    },
+    "simple_queue_create_statement": {
+      "name": "Create a queue",
+      "code": null
+    },
+    "simple_queue_create_copy_statement": {
+      "name": "Create a queue from existing queue",
+      "code": null
+    },
+    "simple_queue_create_copy_from_list_statement": {
+      "name": "Create a queue from a list of items",
+      "code": null
+    },
+    "simple_queue_destroy_statement": {
+      "name": "Destroy/delete a queue",
+      "code": null
+    },
+    "simple_queue_data_structure": {
+      "name": "Data structure that backs the simple queue",
+      "code": null
+    },
+    "circular_queue_import_statement": {
+      "name": "Import statement to add circular queue",
+      "code": null
+    },
+    "circular_queue_data_type": {
+      "name": "Queue data type name",
+      "code": null
+    },
+    "circular_queue_create_statement": {
+      "name": "Create a queue",
+      "code": null
+    },
+    "circular_queue_create_copy_statement": {
+      "name": "Create a queue from existing queue",
+      "code": null
+    },
+    "circular_queue_create_copy_from_list_statement": {
+      "name": "Create a queue from a list of items",
+      "code": null
+    },
+    "circular_queue_destroy_statement": {
+      "name": "Destroy/delete a queue",
+      "code": null
+    },
+    "circular_queue_data_structure": {
+      "name": "Data structure that backs the circular queue",
+      "code": null
+    },
+    "priority_queue_import_statement": {
+      "name": "Import statement to add priority queue",
+      "code": null
+    },
+    "priority_queue_data_type": {
+      "name": "Queue data type name",
+      "code": null
+    },
+    "priority_queue_create_statement": {
+      "name": "Create a queue",
+      "code": null
+    },
+    "priority_queue_create_copy_statement": {
+      "name": "Create a queue from existing queue",
+      "code": null
+    },
+    "priority_queue_create_copy_from_list_statement": {
+      "name": "Create a queue from a list of items",
+      "code": null
+    },
+    "priority_queue_destroy_statement": {
+      "name": "Destroy/delete a queue",
+      "code": null
+    },
+    "priority_queue_data_structure": {
+      "name": "Data structure that backs the priority queue",
+      "code": null
+    },
+    "double_ended_queue_import_statement": {
+      "name": "Import statement to add double-ended queue",
+      "code": null
+    },
+    "double_ended_queue_data_type": {
+      "name": "Queue data type name",
+      "code": null
+    },
+    "double_ended_queue_create_statement": {
+      "name": "Create a queue",
+      "code": null
+    },
+    "double_ended_queue_create_copy_statement": {
+      "name": "Create a queue from existing queue",
+      "code": null
+    },
+    "double_ended_queue_create_copy_from_list_statement": {
+      "name": "Create a queue from a list",
+      "code": null
+    },
+    "double_ended_queue_destroy_statement": {
+      "name": "Destroy/delete a queue",
+      "code": null
+    },
+    "double_ended_queue_data_structure": {
+      "name": "Data structure that backs the simple queue",
+      "code": null
+    },
+    "stack_import_statement": {
+      "name": "Import statement to add stacks",
+      "code": null
+    },
+    "stack_data_type": {
+      "name": "Stack data type name",
+      "code": null
+    },
+    "stack_create_statement": {
+      "name": "Create a stack",
+      "code": null
+    },
+    "stack_create_copy_statement": {
+      "name": "Create a stack from existing stack",
+      "code": null
+    },
+    "stack_create_copy_from_list_statement": {
+      "name": "Create a stack from a list",
+      "code": null
+    },
+    "stack_destroy_statement": {
+      "name": "Destroy/delete a stack",
+      "code": null
+    },
+    "stack_data_structure": {
+      "name": "Data structure that backs the stack",
+      "code": null
+    },
+    "queue_enqueue_an_item": {
+      "name": "Enqueue an item (add to end)",
+      "code": null
+    },
+    "queue_enqueue_priority_item": {
+      "name": "Enqueue a high priority item (add to end of priority queue)",
+      "code": null
+    },
+    "queue_enqueue_from_list": {
+      "name": "Enqueue items from a list into queue (add list to end)",
+      "code": null
+    },
+    "queue_enqueue_priority_from_list": {
+      "name": "Enqueue priority items from a list (add list to end of priority queue)",
+      "code": null
+    },
+    "queue_dequeue_return_an_item": {
+      "name": "Dequeue an item (remove from front, return item)",
+      "code": null
+    },
+    "queue_dequeue_delete_an_item": {
+      "name": "Dequeue an item (remove from front, don't return)",
+      "code": null
+    },
+    "queue_peek_at_next_item": {
+      "name": "Look/peek at next available element (from front)",
+      "code": null
+    },
+    "queue_peek_at_last_item": {
+      "name": "Look/peek at last element (from back)",
+      "code": null
+    },
+    "queue_duplicate_next_item": {
+      "name": "Duplicate next item",
+      "code": null
+    },
+    "queue_swap_two_items": {
+      "name": "Swap two items",
+      "code": null
+    },
+    "queue_get_size": {
+      "name": "Get size (number of items) in the queue",
+      "code": null
+    },
+    "queue_get_capacity": {
+      "name": "Check capacity of queue",
+      "code": null
+    },
+    "queue_export_to_list": {
+      "name": "Export a list of all queue items",
+      "code": null
+    },
+    "queue_clear_all": {
+      "name": "Clear out all queue items",
+      "code": null
+    },
+    "stack_push_item": {
+      "name": "Push an item (add to top)",
+      "code": null
+    },
+    "stack_pop_return_item": {
+      "name": "Pop an item (remove from top, return item)",
+      "code": null
+    },
+    "stack_pop_delete_item": {
+      "name": "Pop an item (remove from top, don't return)",
+      "code": null
+    },
+    "stack_peek_at_next_item": {
+      "name": "Look/peek at next element (from top)",
+      "code": null
+    },
+    "stack_peek_at_last_item": {
+      "name": "Look/peek at last element (from bottom)",
+      "code": null
+    },
+    "stack_duplicate_next_item": {
+      "name": "Duplicate top item",
+      "code": null
+    },
+    "stack_swap_two_items": {
+      "name": "Swap two items",
+      "code": null
+    },
+    "stack_get_size": {
+      "name": "Get size (number of items) on the stack",
+      "code": null
+    },
+    "stack_get_capacity": {
+      "name": "Check capacity of stack",
+      "code": null
+    },
+    "stack_export_to_list": {
+      "name": "Export a list of all stack items",
+      "code": null
+    },
+    "stack_clear_all": {
+      "name": "Clear all queue items",
+      "code": null
+    },
+    "iterate_pointer_data_type": {
+      "name": "Data type of a iterator pointer",
+      "code": null
+    },
+    "iterate_create_pointer": {
+      "name": "Create iterator",
+      "code": null
+    },
+    "iterate_move_to_next_item": {
+      "name": "Move pointer to next item",
+      "code": null
+    },
+    "iterate_move_to_previous_item": {
+      "name": "Move pointer to previous item",
+      "code": null
+    },
+    "iterate_move_to_beginning": {
+      "name": "Move pointer to beginning of queue/stack",
+      "code": null
+    },
+    "iterate_move_to_end": {
+      "name": "Move pointer to end of queue/stack",
+      "code": null
+    }
+  }
+}
