@@ -1,0 +1,61 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "io"
+  },
+  "concepts": {
+    "write_line": {
+      "code": "escribir(contenido)"
+    },
+    "write_line_with_new_line": {
+      "code": "imprimir(contenido)"
+    },
+    "read_line": {
+      "code": null
+    },
+    "clear_console_output": {
+      "code": null
+    },
+    "file_functions_lib": {
+      "code": "archivos"
+    },
+    "list_directory": {
+      "code": "archivos.listar(ruta)"
+    },
+    "create_directory": {
+      "code": null
+    },
+    "delete_directory": {
+      "code": null
+    },
+    "check_file_exists": {
+      "code": "archivos.existe(ruta)"
+    },
+    "check_directory_exists": {
+      "code": null
+    },
+    "get_file_size": {
+      "code": null
+    },
+    "get_file_last_modified": {
+      "code": null
+    },
+    "get_environment_variable": {
+      "code": null
+    },
+    "set_environment_variable": {
+      "code": null
+    },
+    "list_all_environment_variables": {
+      "code": null
+    },
+    "create_temporary_file": {
+      "code": null
+    },
+    "create_temporary_directory": {
+      "code": null
+    }
+  }
+}
