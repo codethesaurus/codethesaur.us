@@ -1,0 +1,58 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "control_structures"
+  },
+  "concepts": {
+    "if_conditional": {
+      "name": "If conditional",
+      "code": "si condicion {\n    sentencias\n}"
+    },
+    "if_else_conditional": {
+      "name": "If/Else conditional",
+      "code": "si condicion {\n    sentencias\n} sino {\n    sentencias\n}"
+    },
+    "if_elseif_conditional": {
+      "name": "If/ElseIf conditional",
+      "code": "si condicion {\n    sentencias\n} sino si otra_condicion {\n    sentencias\n}"
+    },
+    "if_elseif_else_conditional": {
+      "name": "If/ElseIf/Else conditional",
+      "code": "si condicion {\n    sentencias\n} sino si otra_condicion {\n    sentencias\n} sino {\n    sentencias\n}"
+    },
+    "switch_statement": {
+      "name": "Switch statement",
+      "code": "segun variable {\n    cuando valor1 { sentencias }\n    cuando valor2 { sentencias }\n    sino { sentencias }\n}"
+    },
+    "pattern_matching": {
+      "name": "Pattern matching",
+      "code": null
+    },
+    "ternary_conditional": {
+      "name": "Ternary conditional",
+      "code": null
+    },
+    "while_loop": {
+      "name": "While loop",
+      "code": "mientras condicion {\n    sentencias\n}"
+    },
+    "foreach_loop": {
+      "name": "Foreach loop",
+      "code": "para elemento en coleccion {\n    sentencias\n}"
+    },
+    "list_comprehension": {
+      "name": "List Comprehension",
+      "code": null
+    },
+    "map_iteration": {
+      "name": "Map iteration",
+      "code": null
+    },
+    "filter_iteration": {
+      "name": "Filter iteration",
+      "code": null
+    }
+  }
+}
