@@ -1,0 +1,290 @@
+{
+  "meta": {
+    "language": "brakvo",
+    "language_version": "0.4",
+    "language_name": "Brakvo",
+    "structure": "exception_handling"
+  },
+  "concepts": {
+    "statement_to_import_exception_handling": {
+      "name": "Import statement to add exception handling",
+      "code": null
+    },
+    "are_exception_types_functions": {
+      "name": "Are specific exception types a functions?",
+      "code": "No"
+    },
+    "are_exception_types_objects": {
+      "name": "Are specific exception types an object?",
+      "code": "No"
+    },
+    "are_exception_types_gotos": {
+      "name": "Are specific exception types a Goto statement?",
+      "code": "No"
+    },
+    "base_exception_type": {
+      "name": "Base exception type name",
+      "code": null
+    },
+    "define_new_exception_type": {
+      "name": "Statement to define a new exception type",
+      "code": null
+    },
+    "try_or_operator": {
+      "name": "Try-Or operator",
+      "code": null
+    },
+    "statement_to_start_trying_code": {
+      "name": "Statement to start a block of code to try",
+      "code": "intenta {\n    sentencias\n}"
+    },
+    "statement_to_start_catching_exceptions": {
+      "name": "Statement to start catching exceptions",
+      "code": "captura error {\n    sentencias\n}"
+    },
+    "statement_to_catch_generic_exception": {
+      "name": "Statement to catch a generic exception",
+      "code": "captura error {\n    sentencias\n}"
+    },
+    "statement_to_catch_specific_exception": {
+      "name": "Statement to catch a specific exception",
+      "code": null
+    },
+    "statement_to_catch_multiple_exceptions": {
+      "name": "Statement to catch multiple types of exceptions",
+      "code": null
+    },
+    "statement_to_break_out_if_caught_exception": {
+      "name": "Statement to break out of a block if an exception is caught",
+      "code": null
+    },
+    "statement_to_stop_program_if_caught_exception": {
+      "name": "Statement to stop the program if an exception is caught",
+      "code": null
+    },
+    "statement_to_start_code_if_no_exceptions_caught": {
+      "name": "Statement to start code if no exceptions are caught",
+      "code": null
+    },
+    "statement_to_start_cleaning_up_after_exception": {
+      "name": "Statement to start code ran after an exception",
+      "code": null
+    },
+    "order_to_call_all_statements": {
+      "name": "The order to call all statements in a block to catch exceptions",
+      "code": null
+    },
+    "statement_to_end_trying_code": {
+      "name": "Statement to end a block of code to try ",
+      "code": null
+    },
+    "property_with_exception_code": {
+      "name": "Property within an exception object containing the error code",
+      "code": null
+    },
+    "property_with_exception_message": {
+      "name": "Property within an exception object containing the error message",
+      "code": "error"
+    },
+    "property_with_stack_trace": {
+      "name": "Property within an exception object containing the stack trace",
+      "code": null
+    },
+    "property_containing_other_info": {
+      "name": "Property within an exception object containing additional information",
+      "code": null
+    },
+    "throw_generic_exception": {
+      "name": "Throw a generic exception",
+      "code": "falla \"mensaje\""
+    },
+    "throw_exception_as_text": {
+      "name": "Throw an exception as a text error message",
+      "code": "falla \"Tu mensaje de error\""
+    },
+    "throw_specific_exception_type": {
+      "name": "Throw an exception as a specific exception object",
+      "code": null
+    },
+    "base_data_type_exception_type": {
+      "name": "Base class type for all data type exceptions",
+      "code": null
+    },
+    "invalid_data_type_exception_type": {
+      "name": "Class name for an invalid type exception",
+      "code": null
+    },
+    "variable_not_found_exception_type": {
+      "name": "Class name for a variable not found exception",
+      "code": null
+    },
+    "object_not_found_exception_type": {
+      "name": "Class name for an object not found exception",
+      "code": null
+    },
+    "index_out_of_bounds_exception_type": {
+      "name": "Class name for an index out of bounds exception",
+      "code": null
+    },
+    "key_name_not_found_exception_type": {
+      "name": "Class name for a key name not found exception",
+      "code": null
+    },
+    "invalid_encoding_exception_type": {
+      "name": "Class name for an invalid encoding exception",
+      "code": null
+    },
+    "base_mathematical_exception_type": {
+      "name": "Base class name for a mathematical exception",
+      "code": null
+    },
+    "overflow_exception_type": {
+      "name": "Class name for an overflow exception",
+      "code": null
+    },
+    "floating_point_exception_type": {
+      "name": "Class name for a floating point exception",
+      "code": null
+    },
+    "divide_by_zero_exception_type": {
+      "name": "Class name for a divide by zero exception",
+      "code": null
+    },
+    "cannot_cast_types_exception_type": {
+      "name": "Class name for a cast type exception",
+      "code": null
+    },
+    "base_memory_exception_type": {
+      "name": "Base class name for a memory exception",
+      "code": null
+    },
+    "cannot_allocate_memory_exception_type": {
+      "name": "Class name for being an unable to allocate memory exception",
+      "code": null
+    },
+    "out_of_memory_exception_type": {
+      "name": "Class name for a running out of memory exception",
+      "code": null
+    },
+    "stack_overflow_exception_type": {
+      "name": "Class name for a stack overflow exception",
+      "code": null
+    },
+    "cannot_access_pointer_exception_type": {
+      "name": "Class name for a cannot access pointer exception",
+      "code": null
+    },
+    "base_file_exception_type": {
+      "name": "Base class name for a file operation exception",
+      "code": null
+    },
+    "end_of_file_exception_type": {
+      "name": "Class name for an end of file exception",
+      "code": null
+    },
+    "file_does_not_exist_exception_type": {
+      "name": "Class name for a file does not exist exception",
+      "code": null
+    },
+    "file_already_exists_exception_type": {
+      "name": "Class name for a file already exists exception",
+      "code": null
+    },
+    "item_is_actually_directory_exception_type": {
+      "name": "Class name for an item is actually a directory exception",
+      "code": null
+    },
+    "item_is_not_a_directory_exception_type": {
+      "name": "Class name for an item is not a directory exception",
+      "code": null
+    },
+    "cannot_access_file_exception_type": {
+      "name": "Class name for a cannot access file exception",
+      "code": null
+    },
+    "drive_disconnected_exception_type": {
+      "name": "Class name for a drive disconnected exception",
+      "code": null
+    },
+    "file_no_longer_available_exception_type": {
+      "name": "Class name for a file that is no longer available exception",
+      "code": null
+    },
+    "file_timeout_exception": {
+      "name": "Class name for a file timeout error",
+      "code": null
+    },
+    "base_network_exception_type": {
+      "name": "Base class name for a network exception",
+      "code": null
+    },
+    "connection_refused_exception_type": {
+      "name": "Class name for a network connection refused exception",
+      "code": null
+    },
+    "connection_broken_exception_type": {
+      "name": "Class name for a network connection broken exception",
+      "code": null
+    },
+    "invalid_hostname_exception": {
+      "name": "Class name for an invalid hostname exception",
+      "code": null
+    },
+    "cannot_establish_connection_exception_type": {
+      "name": "Class name for a cannot establish a network connection exception",
+      "code": null
+    },
+    "connection_timed_out_exception_type": {
+      "name": "Class name for a network connection timed out exception",
+      "code": null
+    },
+    "bad_certificate_exception_type": {
+      "name": "Class name for a bad SSL/TLS certificate exception",
+      "code": null
+    },
+    "expired_certificate_exception_type": {
+      "name": "Class name for an expired SSL/TLS certificate exception",
+      "code": null
+    },
+    "base_test_assertion_exception_type": {
+      "name": "Base class name for a test assertion exception",
+      "code": null
+    },
+    "child_process_could_not_be_created_exception_type": {
+      "name": "Class name for a child process that could not be created exception",
+      "code": null
+    },
+    "child_process_unexpected_ending_exception_type": {
+      "name": "Class name for a child process that ended unexpectedly exception",
+      "code": null
+    },
+    "process_not_found_exception_type": {
+      "name": "Class name for a process that's not found exception",
+      "code": null
+    },
+    "import_not_found_exception_type": {
+      "name": "Class name for an import that's not found exception",
+      "code": null
+    },
+    "keyboard_interrupt_exception_type": {
+      "name": "Class name for a keyboard interrupt occurrence exception",
+      "code": null
+    },
+    "syntax_exception_type": {
+      "name": "Class name for a syntax exception",
+      "code": null
+    },
+    "uncaught_signal_exception_type": {
+      "name": "Class name for an uncaught system signal exception",
+      "code": null
+    },
+    "base_warning_type": {
+      "name": "Base class name for a generic warning",
+      "code": null
+    },
+    "deprecation_warning_type": {
+      "name": "Class name for a deprecated statement/function warning",
+      "code": null
+    }
+  }
+}
